@@ -42,7 +42,7 @@ h1,h2{margin:0;line-height:1.05}
 <main id="app" aria-live="polite"><h1>My Cat</h1><p>Oyun yükleniyor…</p></main>
 <script>
 {
-const APP_VERSION='7';
+const APP_VERSION='8';
 let inAdv=false;
 /* otomatik güncelleme: GitHub'daki yeni sürümü fark edip kendini yeniler */
 try{if(/github\.io$/.test(location.hostname)){
@@ -433,23 +433,30 @@ function startAdv(){
   layout();
   const gpt=e=>rot?{x:e.clientY,y:window.innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
   const renderer=new T3.WebGLRenderer({antialias:false});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));try{renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap}catch(e){}
   renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
   wrap.appendChild(renderer.domElement);
-  const scene=new T3.Scene();scene.background=new T3.Color(0x8FD3FF);scene.fog=new T3.Fog(0x8FD3FF,45,110);
-  const cam=new T3.PerspectiveCamera(55,1,0.1,250);
+  const scene=new T3.Scene();scene.background=new T3.Color(0xBFE6FF);scene.fog=new T3.Fog(0xCFEFFF,55,140);
+  const cam=new T3.PerspectiveCamera(58,1,0.1,400);
   scene.add(new T3.HemisphereLight(0xffffff,0x7fb36f,0.75));
-  const sun=new T3.DirectionalLight(0xffffff,0.9);sun.position.set(20,40,15);scene.add(sun);
+  const sun=new T3.DirectionalLight(0xFFF4DD,0.95);sun.position.set(20,40,15);scene.add(sun);scene.add(sun.target);
+  try{sun.castShadow=true;sun.shadow.mapSize.width=sun.shadow.mapSize.height=1024;const sc=sun.shadow.camera;sc.left=sc.bottom=-22;sc.right=sc.top=22;sc.near=1;sc.far=90;sun.shadow.bias=-0.0008}catch(e){}
   const M=c=>new (T3.MeshToonMaterial||T3.MeshLambertMaterial)({color:c});
-  const mesh=(geo,c,x,y,z)=>{const m=new T3.Mesh(geo,M(c));m.position.set(x||0,y||0,z||0);return m};
+  const mesh=(geo,c,x,y,z)=>{const m=new T3.Mesh(geo,M(c));m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;return m};
+  /* gökyüzü kubbesi */
+  const sky=new T3.Mesh(new T3.SphereGeometry(300,24,12),new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,
+    uniforms:{top:{value:new T3.Color(0x2F7FE0)},bottom:{value:new T3.Color(0xD8F3FF)}},
+    vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform vec3 top;uniform vec3 bottom;varying float h;void main(){gl_FragColor=vec4(mix(bottom,top,pow(max(h,0.0),0.6)),1.0);}'}));scene.add(sky);
   const add=(m)=>{scene.add(m);return m};
 
   /* dünya */
-  const water=add(mesh(new T3.CircleGeometry(160,40),0x4FB3E8,0,-0.7,0));water.rotation.x=-Math.PI/2;
-  const R0=38;add(mesh(new T3.CylinderGeometry(R0,R0+2,2,48),0x7CC86B,0,-1,0));
+  const water=new T3.Mesh(new T3.CircleGeometry(220,48),new T3.MeshPhongMaterial({color:0x1E8FD6,shininess:90,specular:0xBFE9FF}));water.position.y=-0.7;water.rotation.x=-Math.PI/2;water.receiveShadow=true;scene.add(water);
+  const foam=new T3.Mesh(new T3.RingGeometry(39.5,41.5,64),new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55}));foam.rotation.x=-Math.PI/2;foam.position.y=-0.62;scene.add(foam);
+  const R0=38;add(mesh(new T3.CylinderGeometry(R0,R0+2,2,48),0x52B848,0,-1,0));
   add(mesh(new T3.CylinderGeometry(R0+0.2,R0+2.2,0.3,48),0xE8C27A,0,-0.85,0));
   const PL=[];
-  const plat=(x,z,w,d,top,c)=>{const m=add(mesh(new T3.BoxGeometry(w,1,d),c||0xB8804F,x,top-0.5,z));PL.push({x,z,w,d,top,bot:top-1});return m};
+  const plat=(x,z,w,d,top,c)=>{const m=add(mesh(new T3.BoxGeometry(w,1,d),c||0xB07040,x,top-0.5,z));if(!c||c===0x8CCB6E||c===0x7CC86B)add(mesh(new T3.BoxGeometry(w+0.16,0.28,d+0.16),0x5FC24F,x,top-0.1,z));PL.push({x,z,w,d,top,bot:top-1});return m};
   // tepe yolu (kafes 1)
   plat(8,-6,4,4,1.2);plat(12,-11,4,4,2.4);plat(16,-16,4,4,3.6);plat(21,-22,9,9,4.8,0x8CCB6E);
   // ağaç evi (kafes 2)
@@ -463,6 +470,8 @@ function startAdv(){
   const house=new T3.Group();house.add(mesh(new T3.BoxGeometry(6,4,5),0xFF8A7A,0,2,0));const roof=mesh(new T3.ConeGeometry(4.8,3,4),0xC9443A,0,5.5,0);roof.rotation.y=Math.PI/4;house.add(roof);
   house.add(mesh(new T3.BoxGeometry(1.4,2.4,0.1),0x7A4A2A,0,1.2,2.55));house.position.set(-9,0,9);scene.add(house);PL.push({x:-9,z:9,w:6,d:5,top:4,bot:0});
   for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=20+((i*7)%9);add(mesh(new T3.SphereGeometry(0.35,6,5),[0xFF6B8A,0xFFC93C,0xC9B8FF][i%3],Math.cos(a)*r,0.25,Math.sin(a)*r))}
+  try{const tuft=new T3.InstancedMesh(new T3.ConeGeometry(0.13,0.55,4),M(0x3E9E3A),260),d=new T3.Object3D();for(let i=0;i<260;i++){const a=Math.random()*Math.PI*2,r=4+Math.random()*32;d.position.set(Math.cos(a)*r,0.27,Math.sin(a)*r);d.rotation.y=Math.random()*3;d.updateMatrix();tuft.setMatrixAt(i,d.matrix)}tuft.instanceMatrix.needsUpdate=true;scene.add(tuft)}catch(e){}
+  [[12,14,1.2],[-26,-14,1.6],[28,-20,1],[-14,28,1.3],[33,10,0.9]].forEach(([x,z,s])=>{const r=add(mesh(new T3.DodecahedronGeometry(s,0),0x9AA5B8,x,s*0.5,z));r.rotation.set(s,s*2,0)});
   const clouds=[];for(let i=0;i<9;i++){const g=new T3.Group();for(let k=0;k<4;k++)g.add(mesh(new T3.SphereGeometry(2+k%2,8,6),0xffffff,k*2.4-3.6,Math.sin(k)*0.8,0));const a=i/9*Math.PI*2;g.position.set(Math.cos(a)*60,22+(i%3)*4,Math.sin(a)*60);scene.add(g);clouds.push(g)}
 
   /* hayvan modeli */
@@ -488,11 +497,12 @@ function startAdv(){
   }
   const heroModel=makeAnimal(S.ani,stageOf(S.lv));const hero=new T3.Group();hero.add(heroModel);scene.add(hero);
   const shadow=new T3.Mesh(new T3.CircleGeometry(0.75,16),new T3.MeshBasicMaterial({color:0x1B2A4A,transparent:true,opacity:0.3,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
-  const parts=[];const sparkle=(x,y,z,c)=>{for(let i=0;i<7;i++){const m=mesh(new T3.BoxGeometry(0.18,0.18,0.18),c||0xFFE27A,x,y,z);scene.add(m);const a=Math.random()*Math.PI*2;parts.push({m,vx:Math.cos(a)*3,vy:3+Math.random()*3,vz:Math.sin(a)*3,t:0.6})}};
+  const parts=[];const dust=(x,y,z)=>{for(let i=0;i<8;i++){const m=new T3.Mesh(new T3.SphereGeometry(0.22,6,5),new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.8}));m.position.set(x,y+0.15,z);scene.add(m);const a=i/8*Math.PI*2;parts.push({m,vx:Math.cos(a)*3.2,vy:0.8,vz:Math.sin(a)*3.2,t:0.45})}};
+  const sparkle=(x,y,z,c)=>{for(let i=0;i<7;i++){const m=mesh(new T3.BoxGeometry(0.18,0.18,0.18),c||0xFFE27A,x,y,z);scene.add(m);const a=Math.random()*Math.PI*2;parts.push({m,vx:Math.cos(a)*3,vy:3+Math.random()*3,vz:Math.sin(a)*3,t:0.6})}};
 
   /* toplanabilirler */
-  const coins=[];const coinGeo=new T3.CylinderGeometry(0.45,0.45,0.12,14);
-  const coin=(x,y,z)=>{const c=mesh(coinGeo,0xFFC93C,x,y+0.9,z);c.rotation.x=Math.PI/2;scene.add(c);coins.push(c)};
+  const coins=[];const coinGeo=new T3.CylinderGeometry(0.45,0.45,0.12,14);const coinMat=new (T3.MeshToonMaterial||T3.MeshLambertMaterial)({color:0xFFCF3A,emissive:0x7a4a00});
+  const coin=(x,y,z)=>{const c=new T3.Mesh(coinGeo,coinMat);c.position.set(x,y+0.9,z);c.castShadow=true;c.rotation.x=Math.PI/2;scene.add(c);coins.push(c)};
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;coin(Math.cos(a)*5,0,Math.sin(a)*5)}
   PL.forEach(p=>coin(p.x,p.top,p.z));
   [[0,12],[0,16],[0,20],[0,24],[0,28],[10,0],[14,2],[18,4],[-14,0],[-18,-2],[-22,-4],[26,-12],[-28,14]].forEach(([x,z])=>coin(x,0,z));
@@ -512,20 +522,26 @@ function startAdv(){
     c.pet=makeAnimal(c.id,1);c.pet.scale.set(0.85,0.85,0.85);c.pet.position.set(c.x,c.y,c.z);scene.add(c.pet);
     c.bars=new T3.Group();for(let i=0;i<10;i++){const a=i/10*Math.PI*2;c.bars.add(mesh(new T3.BoxGeometry(0.12,2.8,0.12),0x5A6478,Math.cos(a)*1.4,1.4,Math.sin(a)*1.4))}
     c.bars.add(mesh(new T3.CylinderGeometry(1.6,1.6,0.2,12),0x5A6478,0,2.9,0));c.bars.add(mesh(new T3.BoxGeometry(0.7,0.6,0.2),0xFFC93C,0,1.2,1.45));
-    c.bars.position.set(c.x,c.y,c.z);scene.add(c.bars);c.free=false;});
+    c.bars.position.set(c.x,c.y,c.z);scene.add(c.bars);c.free=false;
+    c.beam=new T3.Mesh(new T3.CylinderGeometry(0.7,1.4,40,14,1,true),new T3.MeshBasicMaterial({color:0xFFE27A,transparent:true,opacity:0.22,depthWrite:false,side:T3.DoubleSide}));c.beam.position.set(c.x,c.y+20,c.z);scene.add(c.beam);});
 
   /* arayüz */
   const ui=document.createElement('div');ui.style.cssText='position:absolute;inset:0;pointer-events:none';wrap.appendChild(ui);
   const pill='background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px';
-  ui.innerHTML=`<div style="position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap">
-    <span id="hC" style="${pill}">Para 0</span><span id="hL" style="${pill}">Harf 0/5</span><span id="hF" style="${pill}">Arkadaş 0/3</span></div>
-    <button id="hX" style="pointer-events:auto;position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));border:0;${pill};min-height:44px;padding:0 16px;font-family:inherit">Çık</button>
-    <div id="toast" style="position:absolute;left:50%;top:60px;transform:translateX(-50%);max-width:80%;text-align:center;${pill};font-size:15px;display:none"></div>
+  const chip='background:rgba(27,42,74,.72);color:#fff;border-radius:16px;padding:4px 12px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 rgba(0,0,0,.18)';
+  ui.innerHTML=`<div style="position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span style="${chip}"><span style="width:22px;height:22px;border-radius:50%;background:#FFCF3A;border:3px solid #B86B00;box-sizing:border-box"></span><span id="hC">0</span></span>
+    <span style="${chip}" id="hF">${CAGES.map(c=>`<span data-f="${c.id}" style="opacity:.35;filter:grayscale(1);display:flex">${draw(c.id,1,26)}</span>`).join('')}</span>
+    <span style="${chip};gap:4px" id="hL">${LET.map(l=>`<span data-l="${l[0]}" style="width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:13px">${l[0]}</span>`).join('')}</span></div>
+    <div id="cmp" style="position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;color:#fff;font-weight:800;font-size:13px;text-shadow:0 2px 0 rgba(0,0,0,.35)"><svg id="arw" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))"><path d="M20 3 L33 31 L20 24 L7 31Z" fill="#FFCF3A" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><span id="cmpT" style="background:rgba(27,42,74,.72);border-radius:10px;padding:0 8px;text-shadow:none"></span></div>
+    <button id="hX" aria-label="Çık" style="pointer-events:auto;position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));border:0;${chip};min-height:44px;padding:0 16px;font-family:inherit">II Çık</button>
+    <div id="title" style="position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;text-shadow:0 4px 0 rgba(27,42,74,.45);transition:opacity .6s"><div style="font-size:18px;font-weight:800;letter-spacing:3px">BÖLGE 1</div><div style="font-size:46px;font-weight:800;line-height:1">Pamuk’un Bahçesi</div></div>
+    <div id="toast" style="position:absolute;left:50%;top:104px;transform:translateX(-50%);max-width:80%;text-align:center;${pill};font-size:15px;display:none"></div>
     <div id="jz" style="pointer-events:auto;position:absolute;left:0;bottom:0;width:48%;height:72%;touch-action:none"><div id="joy" style="position:absolute;left:24px;bottom:24px;width:136px;height:136px;border-radius:50%;background:rgba(255,255,255,.3);border:3px solid rgba(255,255,255,.85);opacity:.75"><div id="knob" style="position:absolute;left:42px;top:42px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #C5D2E3"></div></div></div>
     <button id="bJ" aria-label="Zıpla" style="pointer-events:auto;position:absolute;right:22px;bottom:24px;width:104px;height:104px;border-radius:50%;border:4px solid rgba(255,255,255,.7);background:#FF6B5B;color:#fff;font:800 17px 'Baloo 2',sans-serif;box-shadow:0 6px 0 #C9443A;touch-action:none;transition:transform .05s">Zıpla</button>
     <button id="bT" aria-label="Konuş" style="pointer-events:auto;position:absolute;right:138px;bottom:30px;width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:#B9C3D6;color:#fff;font:800 13px 'Baloo 2',sans-serif;touch-action:none;transition:transform .05s">Konuş</button>
     <div id="hint" style="position:absolute;left:50%;bottom:22px;transform:translateX(-50%);${pill};display:none;white-space:nowrap">Tutundun! Zıpla ya da ileri it: tırman</div>
-    <div id="panel" style="pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92vw);max-height:92vh;overflow:auto;background:#fff;border-radius:24px;padding:16px;box-sizing:border-box;display:none;box-shadow:0 8px 0 rgba(27,42,74,.25)"></div>`;
+    <div id="panel" style="pointer-events:auto;z-index:5;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,94%);max-height:94%;overflow:auto;background:#fff;border-radius:24px;padding:16px;box-sizing:border-box;display:none;box-shadow:0 8px 0 rgba(27,42,74,.25)"></div>`;
   const $=id=>ui.querySelector('#'+id);
   let toastT=0;const toast=(t,s)=>{const e=$('toast');e.textContent=t;e.style.display='block';toastT=s||2.5};
 
@@ -574,41 +590,54 @@ function startAdv(){
   /* konuşma paneli */
   let arec=null;
   function openTalk(c){
-    paused=true;jx=jy=0;let att=0;const pn=$('panel');pn.style.display='block';
-    pn.innerHTML=`<div style="display:flex;align-items:center;gap:10px">${papi(56)}<div style="font-size:14px;font-weight:700">${esc(c.name)}: “Help me, Pamuk!” Kafesi açmak için söyle:</div></div>
-      <div style="font-size:26px;font-weight:800;line-height:1.15;margin:8px 0 2px">${esc(c.w)}</div><div class="small">${esc(c.tr)}</div>
-      <div class="g2" style="margin:10px 0"><button class="btn b-white" id="pL">Dinle</button><button class="btn b-white" id="pS">Yavaş</button></div>
-      <div id="pR" class="small" style="min-height:20px"></div>
-      <div class="row" style="justify-content:center;margin-top:8px"><button id="pM" aria-label="Bas ve söyle" style="width:84px;height:84px;border-radius:50%;border:0;background:#7B61FF;box-shadow:0 5px 0 #5639D6;display:flex;align-items:center;justify-content:center">${icon.mic}</button></div>
-      <form id="pF" style="display:${micBlocked?'flex':'none'};gap:8px;margin-top:10px"><input id="pI" aria-label="Söylediğin" autocomplete="off" placeholder="Ne söyledin? (deneme)" style="flex:1;font:16px 'Baloo 2';border:2px solid #CFE3F5;border-radius:14px;padding:0 12px;min-height:46px"><button class="btn b-violet" style="width:auto;min-height:46px;font-size:15px">Kontrol</button></form>
-      <div class="row" style="justify-content:space-between;margin-top:8px"><button id="pT" style="border:0;background:none;font:inherit;font-size:14px;color:#4A5468;text-decoration:underline;min-height:44px">Yazarak dene</button><button id="pC" style="border:0;background:none;font:inherit;font-size:14px;color:#4A5468;text-decoration:underline;min-height:44px">Kapat</button></div>`;
-    speak([{t:'Kafesi açmak için söyle:',l:'tr-TR'},{t:c.w,l:'en-US'}]);
-    const close=()=>{try{arec&&arec.abort()}catch(e){}pn.style.display='none';paused=false};
+    paused=true;jx=jy=0;let att=0,listening=false,to=0;const pn=$('panel');pn.style.display='block';
+    const wide=wrap.clientWidth>=560;
+    pn.innerHTML=`<div style="display:grid;grid-template-columns:${wide?'minmax(0,1.35fr) minmax(0,1fr)':'minmax(0,1fr)'};gap:14px;align-items:center">
+      <div><div style="display:flex;align-items:center;gap:10px">${papi(48)}<div style="font-size:14px;font-weight:700">${esc(c.name)}: “Help me, Pamuk!” Kafesi açmak için söyle:</div></div>
+        <div style="font-size:28px;font-weight:800;line-height:1.1;margin:8px 0 2px">${esc(c.w)}</div><div class="small">${esc(c.tr)}</div>
+        <div class="g2" style="margin-top:10px"><button class="btn b-white" id="pL">Dinle</button><button class="btn b-white" id="pS">Yavaş dinle</button></div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+        <button id="pM" aria-label="Bas ve söyle" style="width:96px;height:96px;border-radius:50%;border:0;background:#7B61FF;box-shadow:0 0 0 10px #E9E2FF,0 6px 0 10px #D5CCFF;display:flex;align-items:center;justify-content:center;cursor:pointer">${icon.mic}</button>
+        <div id="pR" class="small" style="min-height:40px;margin-top:8px">Mikrofona bas, sonra söyle</div>
+        <form id="pF" style="display:${micBlocked?'flex':'none'};gap:6px;width:100%"><input id="pI" aria-label="Söylediğin" autocomplete="off" placeholder="Ne söyledin?" style="flex:1;min-width:0;font:16px 'Baloo 2';border:2px solid #CFE3F5;border-radius:14px;padding:0 10px;min-height:44px"><button class="btn b-violet" style="width:auto;min-height:44px;font-size:15px;padding:0 12px">Kontrol</button></form>
+        <div class="row" style="gap:14px"><button id="pT" style="border:0;background:none;font:inherit;font-size:14px;color:#4A5468;text-decoration:underline;min-height:44px">Yazarak dene</button><button id="pC" style="border:0;background:none;font:inherit;font-size:14px;color:#4A5468;text-decoration:underline;min-height:44px">Kapat</button></div>
+      </div></div>`;
+    const pR=pn.querySelector('#pR'),pM=pn.querySelector('#pM'),pF=pn.querySelector('#pF');
+    const setMic=on=>{pM.style.background=on?'#FF6B5B':'#7B61FF';pM.style.boxShadow=on?'0 0 0 12px #FFE4E0,0 6px 0 12px #FFC9C2':'0 0 0 10px #E9E2FF,0 6px 0 10px #D5CCFF'};
+    const stopRec=()=>{clearTimeout(to);const r=arec;arec=null;listening=false;setMic(false);try{r&&r.abort()}catch(e){}try{AC&&AC.resume()}catch(e){}};
+    const say=parts=>{stopRec();speak(parts)};
+    say([{t:'Kafesi açmak için söyle:',l:'tr-TR'},{t:c.w,l:'en-US'}]);
+    const close=()=>{stopRec();pn.style.display='none';paused=false};
     const judgeA=heard=>{att++;const sc=score({w:c.w},heard),pct=Math.round(sc*100);
       if(sc>=0.72){close();freeCage(c);return}
       const tw=norm(c.w).split(' '),hw=norm(heard[0]||'').split(' ');
-      $('pR').innerHTML=`<b style="color:#C25E00">Neredeyse! (${pct})</b> Duyduğum: “${esc(heard[0]||'…')}”<div style="margin:4px 0;font-weight:800">${tw.map(w=>`<span style="padding:0 4px;border-radius:8px;background:${hw.includes(w)?'#DDF6E8':'#FFE4E0'}">${esc(w)}</span>`).join(' ')}</div>${esc(tip(c.w))}`;
-      speak([{t:'Neredeyse! Dinle:',l:'tr-TR'},{t:c.w,l:'en-US',r:0.6}])};
-    pn.querySelector('#pL').onclick=()=>speak([{t:c.w,l:'en-US'}]);
-    pn.querySelector('#pS').onclick=()=>speak([{t:c.w,l:'en-US',r:0.55}]);
+      pR.innerHTML=`<b style="color:#C25E00">Neredeyse! (${pct})</b> Duyduğum: “${esc(heard[0]||'…')}”<div style="margin:4px 0;font-weight:800">${tw.map(w=>`<span style="padding:0 4px;border-radius:8px;background:${hw.includes(w)?'#DDF6E8':'#FFE4E0'}">${esc(w)}</span>`).join(' ')}</div>${esc(tip(c.w))}`;
+      say([{t:'Neredeyse! Dinle:',l:'tr-TR'},{t:c.w,l:'en-US',r:0.6}])};
+    pn.querySelector('#pL').onclick=()=>say([{t:c.w,l:'en-US'}]);
+    pn.querySelector('#pS').onclick=()=>say([{t:c.w,l:'en-US',r:0.55}]);
     pn.querySelector('#pC').onclick=close;
-    pn.querySelector('#pT').onclick=()=>{pn.querySelector('#pF').style.display='flex'};
-    pn.querySelector('#pF').onsubmit=e=>{e.preventDefault();const i=pn.querySelector('#pI');if(i.value.trim())judgeA([i.value]);i.value=''};
-    pn.querySelector('#pM').onclick=()=>{
-      if(micBlocked){pn.querySelector('#pF').style.display='flex';return}
+    pn.querySelector('#pT').onclick=()=>{stopRec();pF.style.display='flex'};
+    pF.onsubmit=e=>{e.preventDefault();const i=pn.querySelector('#pI');if(i.value.trim())judgeA([i.value]);i.value=''};
+    pM.onclick=()=>{
+      if(listening){stopRec();pR.textContent='Durdu. Tekrar bas ve söyle.';return}
+      if(micBlocked){pF.style.display='flex';pR.textContent='Mikrofon kapalı: yazarak dene';return}
       try{speechSynthesis.cancel()}catch(e){}
-      arec=new SR();arec.lang='en-US';arec.interimResults=false;arec.maxAlternatives=5;$('pR').textContent='Dinliyorum… şimdi söyle!';
-      arec.onresult=e=>judgeA([...e.results[0]].map(r=>r.transcript));
-      arec.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){micBlocked=true;pn.querySelector('#pF').style.display='flex';$('pR').textContent='Mikrofona izin yok: yazarak dene'}else $('pR').textContent='Duyamadım, tekrar bas ve söyle'};
-      try{arec.start()}catch(e){micBlocked=true;pn.querySelector('#pF').style.display='flex'}};
+      try{AC&&AC.suspend()}catch(e){}
+      const r=new SR();arec=r;r.lang='en-US';r.interimResults=false;r.continuous=false;r.maxAlternatives=5;
+      listening=true;setMic(true);pR.textContent='Dinliyorum… şimdi söyle!';
+      to=setTimeout(()=>{if(listening&&arec===r){stopRec();pR.textContent='Duyamadım. Telefona yakın ve yüksek sesle tekrar dene.'}},8000);
+      r.onresult=e=>{if(arec!==r)return;const alts=[...e.results[0]].map(x=>x.transcript);stopRec();judgeA(alts)};
+      r.onerror=e=>{if(arec!==r)return;stopRec();if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){micBlocked=true;pF.style.display='flex';pR.textContent='Mikrofona izin yok: yazarak dene'}else pR.textContent='Duyamadım, tekrar bas ve söyle.'};
+      r.onend=()=>{if(arec!==r)return;stopRec();pR.textContent='Duyamadım, tekrar bas ve söyle.'};
+      try{r.start()}catch(e){stopRec();micBlocked=true;pF.style.display='flex';pR.textContent='Mikrofon açılamadı: yazarak dene'}};
   }
   function freeCage(c){
-    c.free=true;c.bars.visible=false;c.jumpT=1.2;nFree++;near=null;sparkle(c.x,c.y+2,c.z,0xFFC93C);[523,659,784,1046].forEach((f,i)=>setTimeout(()=>sfx(f,f*1.01,0.18,'triangle',0.08),i*110));buzz(30);
+    c.free=true;c.bars.visible=false;c.beam.visible=false;c.jumpT=1.2;nFree++;near=null;sparkle(c.x,c.y+2,c.z,0xFFC93C);[523,659,784,1046].forEach((f,i)=>setTimeout(()=>sfx(f,f*1.01,0.18,'triangle',0.08),i*110));buzz(30);
     speak([{t:'Thank you, Pamuk!',l:'en-US'},{t:c.name+' kurtuldu!',l:'tr-TR'}]);
     toast(c.name+' kurtuldu! Artık seninle geliyor.',3);hud();
     if(nFree===3)setTimeout(finishAdv,1800);
   }
-  const hud=()=>{$('hC').textContent='Para '+nCoins;$('hL').textContent='Harf '+nLet+'/5';$('hF').textContent='Arkadaş '+nFree+'/3'};
+  const hud=()=>{$('hC').textContent=nCoins;CAGES.forEach(c=>{const e=ui.querySelector('[data-f="'+c.id+'"]');if(e&&c.free){e.style.opacity=1;e.style.filter='none'}});letters.forEach(L=>{const e=ui.querySelector('[data-l="'+L.l[0]+'"]');if(e&&!L.m.visible){e.style.background='#7B61FF'}})};
   function finishAdv(){
     paused=true;const xp=nCoins+nLet*10+nFree*40;const up=addXP(xp);
     S.adv=S.adv||{coins:0,done:0};S.adv.coins+=nCoins;S.adv.done++;save();
@@ -627,7 +656,7 @@ function startAdv(){
   $('hX').onclick=()=>exit(true);
 
   /* döngü */
-  let last=performance.now(),walkT=0;
+  let last=performance.now(),walkT=0,tAll=0,titleT=2.6;
   function step(dt){
     if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.display='none'}
     let ix=jx,iy=jy;
@@ -642,10 +671,10 @@ function startAdv(){
       const sp=8,tvx=mag>0.05?mx/Math.hypot(mx,mz)*sp*mag:0,tvz=mag>0.05?mz/Math.hypot(mx,mz)*sp*mag:0,k=Math.min(1,dt*(P.g?14:6));
       P.vx+=(tvx-P.vx)*k;P.vz+=(tvz-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;
       if(mag>0.05){P.face=Math.atan2(mx,mz);walkT+=dt*11*mag}
-      P.vy-=(P.vy>0?(jumpHeld?26:40):46)*dt;if(P.vy<-22)P.vy=-22;P.y+=P.vy*dt;
+      P.lastVy=P.vy;P.vy-=(P.vy>0?(jumpHeld?26:40):46)*dt;if(P.vy<-22)P.vy=-22;P.y+=P.vy*dt;
       for(const p of PL){const bot=p.bot!=null?p.bot:p.top-1;if(P.y<p.top-0.45&&P.y+2>bot){const hx=p.w/2+0.4,hz=p.d/2+0.4,dx=P.x-p.x,dz=P.z-p.z;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){if(hx-Math.abs(dx)<hz-Math.abs(dz)){P.x=p.x+(dx<0?-hx:hx);P.vx=0}else{P.z=p.z+(dz<0?-hz:hz);P.vz=0}}}}
       const wasG=P.g,gy=groundAt(P.x,P.z,P.y);
-      if(P.y<=gy&&P.vy<=0){P.y=gy;P.vy=0;P.g=true;P.jumps=0;if(!wasG){P.sq=0.75;sfx(170,90,0.08,'sine',0.05)}}else P.g=false;
+      if(P.y<=gy&&P.vy<=0){P.y=gy;P.vy=0;P.g=true;P.jumps=0;if(!wasG){P.sq=0.75;sfx(170,90,0.08,'sine',0.05);if(P.lastVy<-9)dust(P.x,P.y,P.z)}}else P.g=false;
       P.coy=P.g?0.12:Math.max(0,P.coy-dt);
       if(P.g&&P.buf>0){P.buf=0;doJump()}
       if(!P.g&&P.vy<0&&P.grabCD<=0)for(const p of PL){const dy=p.top-P.y;if(dy<1.1||dy>2.4)continue;
@@ -663,6 +692,11 @@ function startAdv(){
     const sg=groundAt(P.x,P.z,P.y+0.05);shadow.visible=sg>-1&&!P.hang;if(shadow.visible){shadow.position.set(P.x,sg+0.03,P.z);const s=Math.max(0.35,1-(P.y-sg)*0.08);shadow.scale.set(s,s,s)}
     for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.t-=dt;q.vy-=14*dt;q.m.position.x+=q.vx*dt;q.m.position.y+=q.vy*dt;q.m.position.z+=q.vz*dt;const s=Math.max(0.01,q.t/0.6);q.m.scale.set(s,s,s);if(q.t<=0){scene.remove?scene.remove(q.m):0;q.m.visible=false;parts.splice(i,1)}}
     for(const c of clouds){c.position.x+=dt*0.7;if(c.position.x>80)c.position.x=-80}
+    sky.position.set(cam.position.x,0,cam.position.z);sun.position.set(P.x+18,P.y+36,P.z+14);sun.target.position.set(P.x,P.y,P.z);
+    tAll+=dt;foam.material.opacity=0.4+Math.sin(tAll*2)*0.15;CAGES.forEach(c=>{if(!c.free)c.beam.material.opacity=0.16+Math.sin(tAll*3)*0.08});
+    if(titleT>0){titleT-=dt;if(titleT<=0)$('title').style.opacity=0}
+    let tg=null,td=1e9;for(const c of CAGES){if(c.free)continue;const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<td){td=d;tg=c}}
+    if(tg){$('cmp').style.display='flex';const ang=Math.atan2(tg.x-P.x,tg.z-P.z);let rel=ang-(yaw+Math.PI);rel=Math.atan2(Math.sin(rel),Math.cos(rel));$('arw').style.transform='rotate('+(-rel*180/Math.PI)+'deg)';$('cmpT').textContent=tg.name+' · '+Math.round(td)+' m'}else $('cmp').style.display='none';
     // kamera: hareket ederken yavaşça arkaya döner
     if(camDragT<=0&&mag>0.3&&iy<-0.2&&!P.hang){let dy2=(P.face+Math.PI)-yaw;dy2=Math.atan2(Math.sin(dy2),Math.cos(dy2));yaw+=dy2*Math.min(1,dt*1.2)}
     const cx=P.x+Math.sin(yaw)*11,cz=P.z+Math.cos(yaw)*11,cy=P.y+6.2;
@@ -685,7 +719,7 @@ function startAdv(){
   }
   function loop(t){if(!running)return;const dt=Math.min(0.05,Math.max(0,(t-last)/1000));last=t;step(dt);renderer.render(scene,cam);raf=requestAnimationFrame(loop)}
   cam.position.set(P.x+Math.sin(yaw)*11,P.y+6.5,P.z+Math.cos(yaw)*11);cam.lookAt(P.x,P.y+1.2,P.z);
-  hud();toast('Kafeslerdeki 3 arkadaşı bul ve kurtar!',3);raf=requestAnimationFrame(loop);
+  hud();setTimeout(()=>toast('Altın ışık sütunlarındaki 3 arkadaşı kurtar!',3),2600);raf=requestAnimationFrame(loop);
   window.__adv={P,CAGES,openTalk,step,get near(){return near}};
 }
 
