@@ -42,7 +42,7 @@ h1,h2{margin:0;line-height:1.05}
 <main id="app" aria-live="polite"><h1>My Cat</h1><p>Oyun yükleniyor…</p></main>
 <script>
 {
-const APP_VERSION='19';
+const APP_VERSION='20';
 let inAdv=false;
 /* otomatik güncelleme: GitHub'daki yeni sürümü fark edip kendini yeniler */
 try{if(/github\.io$/.test(location.hostname)){
@@ -1183,7 +1183,7 @@ function startAdv(LV,PTY){
   function superPanel(){if(!fig)return;wordPanel({pic:'⭐',title:'Süper gücü açmak için söyle',word:'I am super!',tr:'Ben süperim!',say:'Süper gücü açmak için söyle:',
     onOk:()=>{if(fig){scene.remove(fig.g);fig=null}PW.super=15;halo.visible=true;speak([{t:'Super '+(isHuman(S.ani)?'hero':'cat')+'!',l:'en-US'}]);toast('⭐ SÜPER GÜÇ! 15 saniye',2.5);sparkle(P.x,P.y+1.5,P.z,0xFFC93C);sparkle(P.x,P.y+1.5,P.z,0xFFFFFF);hud()}})}
   const halo=new T3.Mesh(new T3.TorusGeometry(1.1,0.1,8,28),MB(0xFFD23F,0.85));halo.rotation.x=Math.PI/2;halo.position.y=1.2;halo.visible=false;hero.add(halo);
-  const act=n=>{if(!n||paused)return;if(n.tree)return shakeTree(n);if(n.fig)return superPanel();openTalk(n)};
+  const act=n=>{if(!n||paused)return;if(n.mon)return banish(n);if(n.tree)return shakeTree(n);if(n.fig)return superPanel();openTalk(n)};
   function fruitStep(dt){
     trees.forEach(t=>{if(t.sh>0){t.sh-=dt;t.g.rotation.z=Math.sin(t.sh*40)*0.08*t.sh}else t.g.rotation.z=0;
       if(!t.shaken&&!near&&Math.hypot(t.x-P.x,t.z-P.z)<3.2&&Math.abs(t.y-P.y)<2.5)near=t});
@@ -1225,6 +1225,44 @@ function startAdv(LV,PTY){
   let yaw=0,safeT=0,running=true,paused=false,raf=0,jumpHeld=false,nCoins=0,nFree=0,falls=0,near=null,martiUsed=false,glideOn=false,timeLeft=TYPE==='kosu'?100+10*(S.upg.sure||0):0,ended=false;
   const PW={simit:0,balik:0,lokum:0,dondurma:0,cay:0,dev:0,kiraz:0,seftali:0,armut:0,kivi:0,super:0};const PWN={simit:'Hız',balik:'Süper zıplama',lokum:'Mıknatıs',dondurma:'Süzülme',cay:'Üçlü zıplama',dev:'Dev',kiraz:'Dondurucu',seftali:'Kaymaz pati',armut:'Tuzak görme',kivi:'Çift balık',super:'⭐ SÜPER'};let shield=S.upg.kal||0;const keys={};let jx=0,jy=0;
   const groundAt=(x,z,y)=>{let b=Math.abs(x)<HB&&z>-HB&&z<(TPL==='sahil'?14:HB)?0:-Infinity,on=null;for(const p of PL)if(Math.abs(x-p.x)<=p.w/2+0.3&&Math.abs(z-p.z)<=p.d/2+0.3&&y>=p.top-0.45&&p.top>b){b=p.top;on=p}P.onTmp=on;return b};
+
+  /* ---------- tuzaklar, kaygan zemin, canavarlar ---------- */
+  const traps=[],mons=[];let onIce=false,hitCD=0,iceSaid=false;
+  const freeSpot=()=>{for(let k=0;k<12;k++){const p=spotStreet();if(Math.hypot(p[0]-start.x,p[2]-start.z)<9)continue;if(cages.some(c=>Math.hypot(c.x-p[0],c.z-p[2])<4))continue;if(trees.some(t=>Math.hypot(t.x-p[0],t.z-p[2])<3))continue;if(traps.some(t=>Math.hypot(t.x-p[0],t.z-p[2])<4))continue;return p}return null};
+  const warn=(x,y,z)=>{const r=new T3.Mesh(new T3.TorusGeometry(1.5,0.08,6,24),MB(0xFF3B3B,0.9));r.rotation.x=Math.PI/2;r.position.set(x,y+0.12,z);r.visible=false;scene.add(r);return r};
+  for(let i=0;i<2;i++){const p=freeSpot();if(!p)continue;const m=new T3.Mesh(new T3.CircleGeometry(1.15,20),MB(0x10182B,0.92));m.rotation.x=-Math.PI/2;m.position.set(p[0],p[1]+0.06,p[2]);scene.add(m);traps.push({k:'cukur',x:p[0],y:p[1],z:p[2],r:1.0,w:warn(p[0],p[1],p[2])})}
+  for(let i=0;i<2;i++){const p=freeSpot();if(!p)continue;const g=new T3.Group();for(let a=0;a<6;a++){const c=mesh(new T3.ConeGeometry(0.22,0.7,6),0x9AA3AF,Math.cos(a)*0.6,0.35,Math.sin(a)*0.6);g.add(c)}g.add(mesh(CYL(1,1,0.1,12),0x6B7280,0,0.05,0));g.position.set(p[0],p[1],p[2]);scene.add(g);traps.push({k:'diken',x:p[0],y:p[1],z:p[2],r:1.2,w:warn(p[0],p[1],p[2])})}
+  if(LV>=3){const p=freeSpot();if(p){const b=mesh(CYL(0.75,0.75,1.5,12),0xA0522D,0,0,0);b.rotation.z=Math.PI/2;const g=new T3.Group();g.add(b);[-0.5,0.5].forEach(o=>{const h=mesh(new T3.TorusGeometry(0.76,0.06,6,16),0x444444,o,0,0);h.rotation.y=Math.PI/2;g.add(h)});g.position.set(p[0],p[1]+0.75,p[2]);scene.add(g);traps.push({k:'fici',g,b,x:p[0],y:p[1],z:p[2],z0:p[2],dir:1,r:1.3,w:warn(p[0],p[1],p[2])})}}
+  for(let i=0;i<2;i++){const p=freeSpot();if(!p)continue;const m=new T3.Mesh(new T3.PlaneGeometry(4.5,6),MB(0xBFE9FF,0.75));m.rotation.x=-Math.PI/2;m.position.set(p[0],p[1]+0.05,p[2]);scene.add(m);
+    const sg=new T3.Group();sg.add(mesh(CYL(0.05,0.05,1.4,6),0x555555,0,0.7,0));const pl=mesh(BOX(0.9,0.6,0.05),0xFFC93C,0,1.45,0);sg.add(pl);sg.position.set(p[0]+2.6,p[1],p[2]);scene.add(sg);traps.push({k:'buz',x:p[0],y:p[1],z:p[2],w2:2.25,d2:3})}
+  const MPH=[['Go away!','Git buradan!'],['Go away, monster!','Defol, canavar!'],['Stop, monster!','Dur, canavar!'],['I am not scared!','Korkmuyorum!'],['Leave me alone!','Beni rahat bırak!']];
+  const nMon=LV>=2?2:1;for(let i=0;i<nMon;i++){const p=freeSpot();if(!p)continue;const g=new T3.Group(),mt=new TM({color:0x7B3FD1}),body=new T3.Mesh(SPH(1,12,10),mt);body.position.y=1.1;body.scale.set(1,0.95,1);g.add(body);
+    [-1,1].forEach(s=>{const h=mesh(new T3.ConeGeometry(0.22,0.6,6),0x5A2AA8,0.5*s,2.05,0);h.rotation.z=-0.4*s;g.add(h);g.add(mesh(SPH(0.24,8,6),0xffffff,0.36*s,1.35,0.82));g.add(mesh(SPH(0.11,6,5),0x111111,0.36*s,1.35,1.02))});
+    g.add(mesh(BOX(0.7,0.12,0.1),0xffffff,0,0.85,0.95));g.position.set(p[0],p[1],p[2]);scene.add(g);
+    mons.push({mon:true,g,mt,x:p[0],y:p[1],z:p[2],hx:p[0],hz:p[2],name:'Kelime Canavarı',ph:MPH[(LV+i)%MPH.length],gone:false,flee:0,w:warn(p[0],p[1],p[2])})}
+  const hurt=(msg,dx,dz)=>{if(hitCD>0)return false;hitCD=1.4;if(PW.super>0)return false;if(shield>0){shield--;toast('Kalkan seni korudu!',1.8);hud();sfx(300,600,0.15,'triangle');return false}
+    const d=Math.hypot(dx,dz)||1;P.vx=dx/d*11;P.vz=dz/d*11;P.vy=7;P.g=false;P.hang=null;sfx(320,110,0.3,'sawtooth',0.05);buzz(40);toast(msg,2);speak([{t:'Ouch!',l:'en-US'}]);return true};
+  function banish(m){wordPanel({pic:'👾',title:'Canavarı kovmak için söyle',word:m.ph[0],tr:m.ph[1],say:'Canavarı kovmak için söyle:',skip:'Kaç (kovma)',
+    onOk:()=>{m.flee=2.5;sparkle(m.x,m.y+1.5,m.z,0xB9A6FF);sparkle(m.x,m.y+1.5,m.z,0xFFE27A);nCoins+=10;hud();speak([{t:'Bye bye, monster!',l:'en-US'}]);toast('Canavar kaçtı! +10 balık',2.5)}})}
+  function trapStep(dt){hitCD=Math.max(0,hitCD-dt);const see=PW.armut>0;
+    onIce=false;for(const t of traps){if(t.w)t.w.visible=see;if(see&&t.w){t.w.material.opacity=0.5+Math.sin(tAll*8)*0.4}
+      if(t.k==='buz'){if(P.g&&Math.abs(P.x-t.x)<t.w2&&Math.abs(P.z-t.z)<t.d2&&Math.abs(P.y-t.y)<0.6){onIce=true;if(!iceSaid&&!PW.seftali){iceSaid=true;toast('Kaygan zemin! Slippery!',2);speak([{t:'Slippery!',l:'en-US'}])}}continue}
+      if(t.k==='fici'&&!paused){t.z+=t.dir*5*dt;if(Math.abs(t.z-t.z0)>9)t.dir*=-1;t.g.position.z=t.z;t.b.rotation.x+=t.dir*dt*6;if(t.w)t.w.position.z=t.z}
+      const d=Math.hypot(P.x-t.x,P.z-t.z);if(paused||d>t.r)continue;
+      if(t.k==='cukur'&&P.g&&Math.abs(P.y-t.y)<0.5&&PW.super<=0){P.x=spawn.x;P.y=spawn.y+0.5;P.z=spawn.z;P.vx=P.vz=P.vy=0;toast('Çukura düştün! Güvenli yere döndün.',2.2);speak([{t:'Oops!',l:'en-US'}]);sfx(500,120,0.35,'sine',0.06)}
+      if(t.k==='diken'&&P.y-t.y<0.9)hurt('Ay! Dikenler! Üstünden zıpla.',P.x-t.x,P.z-t.z);
+      if(t.k==='fici'&&P.y-t.y<1.4)hurt('Fıçı çarptı! Üstünden zıpla.',P.x-t.x,P.z-t.z)}
+    for(const m of mons){if(m.gone)continue;const g=m.g;
+      if(m.flee>0){m.flee-=dt;const dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz)||1;m.x+=dx/d*9*dt;m.z+=dz/d*9*dt;{const v=Math.max(0.05,m.flee/2.5);g.scale.set(v,v,v)};g.position.set(m.x,m.y,m.z);if(m.flee<=0){m.gone=true;g.visible=false;if(m.w)m.w.visible=false}continue}
+      const frozen=PW.kiraz>0;const mc=frozen?0x8FD3FF:PW.super>0?0x9B7FE0:0x7B3FD1;if(m.mc!==mc&&m.mt.color&&m.mt.color.setHex){m.mc=mc;m.mt.color.setHex(mc)}
+      const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz);
+      if(!paused&&!frozen){let sp=0,tx=m.hx-m.x,tz=m.hz-m.z;
+        if(PW.super>0&&d<12){sp=5;tx=-dx;tz=-dz}else if(d<11&&Math.abs(P.y-m.y)<3){sp=4.2;tx=dx;tz=dz;if(!m.warned){m.warned=1;toast('👾 Kelime Canavarı geliyor! Kov düğmesine bas.',2.6);speak([{t:'Kelime canavarı geliyor!',l:'tr-TR'}])}}else if(Math.hypot(tx,tz)>0.5)sp=2;
+        const tl=Math.hypot(tx,tz);if(sp&&tl>0.01){m.x+=tx/tl*sp*dt;m.z+=tz/tl*sp*dt;g.rotation.y=Math.atan2(tx,tz)}
+        const gy=groundAt(m.x,m.z,m.y+0.6);m.y+=((gy>-50?gy:m.y)-m.y)*Math.min(1,dt*6)}
+      g.position.set(m.x,m.y+Math.abs(Math.sin(tAll*6))*0.25*(frozen?0:1),m.z);if(m.w){m.w.visible=see;m.w.position.set(m.x,m.y,m.z)}
+      if(d<1.6&&!paused){if(PW.super>0){m.flee=2.5;nCoins+=10;toast('Süper güç canavarı kovdu! +10',2);hud()}else if(!frozen){if(hurt('Canavar çarptı!',dx,dz)){const l=Math.min(2,nCoins);nCoins-=l;if(l)toast('Canavar '+l+' balık kaptı! Kov onu!',2);hud()}}}
+      if(d<6&&Math.abs(P.y-m.y)<3)near=m}}
   let AC=null;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   const sfx=(f1,f2,d,type,vol)=>{if(!AC||paused)return;try{if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||0.07,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}};
   const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
@@ -1499,7 +1537,7 @@ function startAdv(LV,PTY){
       <button class="btn b-white" id="hD">Kapat</button><div id="hMsg" class="small" style="text-align:center"></div></div>`;
     const done=()=>{pn.style.display='none';paused=false};
     pn.querySelector('#hD').onclick=done;
-    pn.querySelector('#hA').onclick=()=>{done();if(near&&!near.tree&&!near.fig){openTalk(near,true);return}const t=cages.filter(c=>!c.free).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];
+    pn.querySelector('#hA').onclick=()=>{done();if(near&&near.mon){banish(near);return}if(near&&!near.tree&&!near.fig){openTalk(near,true);return}const t=cages.filter(c=>!c.free).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];
       const m=t?'Papi diyor ki: Sarı ışık sütununa git. '+t.name+' seni bekliyor! Yanına gelince Konuş düğmesine bas.':'Bütün kediler kurtarıldı!';toast(m,4);speak([{t:m,l:'tr-TR'}]);if(t)setWp({cage:t})};
     pn.querySelector('#hB').onclick=()=>{done();const t=cages.filter(c=>!c.free).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(t)setWp({cage:t});else toast('Bütün kediler kurtarıldı!',2)};
     const hc=pn.querySelector('#hC2');if(hc)hc.onclick=()=>{if(fr){try{PM.ref.child('players/'+meId+'/help').set(firebase.database.ServerValue.TIMESTAMP)}catch(e){}done();toast('Arkadaşlarına yardım isteğin gitti!',2.5)}
@@ -1530,7 +1568,7 @@ function startAdv(LV,PTY){
     P.grabCD=Math.max(0,P.grabCD-dt);P.buf=Math.max(0,P.buf-dt);camDragT=Math.max(0,camDragT-dt);
     if(P.hang){const h=P.hang,dot=mag>0.3?(mx*h.nx+mz*h.nz)/mag:0;if(dot>0.6)climb();else if(dot<-0.6||iy>0.7){P.hang=null;P.grabCD=0.4;$('hint').style.display='none'}}
     if(!P.hang&&!paused){
-      const sp=8*VEH.find(v=>v[0]===veh)[2]*(PW.simit>0?1.5:1)*(PW.super>0?1.5:1)*(1+0.1*(S.upg.hiz||0)),tvx=mag>0.05?mx/Math.hypot(mx,mz)*sp*mag:0,tvz=mag>0.05?mz/Math.hypot(mx,mz)*sp*mag:0,k=Math.min(1,dt*(P.g?(veh==='araba'?6:14):6));
+      const sp=8*VEH.find(v=>v[0]===veh)[2]*(PW.simit>0?1.5:1)*(PW.super>0?1.5:1)*(1+0.1*(S.upg.hiz||0)),tvx=mag>0.05?mx/Math.hypot(mx,mz)*sp*mag:0,tvz=mag>0.05?mz/Math.hypot(mx,mz)*sp*mag:0,k=Math.min(1,dt*(P.g?(onIce&&!PW.seftali&&!PW.super?1.1:(veh==='araba'?6:14)):6));
       P.vx+=(tvx-P.vx)*k;P.vz+=(tvz-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;
       if(mag>0.05){P.face=Math.atan2(mx,mz);walkT+=dt*11*mag}
       P.lastVy=P.vy;P.vy-=(P.vy>0?(jumpHeld?26:40):46)*dt;
@@ -1586,10 +1624,10 @@ function startAdv(LV,PTY){
         c.pet.position.y+=(ty-c.pet.position.y)*Math.min(1,dt*5);c.pet.rotation.y=Math.atan2(lx-c.pet.position.x,lz-c.pet.position.z)}}
     if(PM)partyStep(dt);
     if(chest&&!chest.open){chest.g.rotation.y+=dt*0.6;if(Math.hypot(chest.x-P.x,chest.z-P.z)<3&&Math.abs(chest.y-P.y)<2)near=chest}
-    fruitStep(dt);
+    fruitStep(dt);trapStep(dt);
     const bTn=$('bT');bTn.style.background=near?'#7B61FF':'#B9C3D6';bTn.style.boxShadow=near?'0 5px 0 #5639D6':'0 5px 0 #8E9AB0';
-    bTn.textContent=near&&near.tree?'Salla':'Konuş';
-    if(near&&!paused&&!near.hinted){near.hinted=true;toast(near.tree?near.name+'! Salla düğmesine bas.':near.fig?'Süper güç figürü! Konuş düğmesine bas.':(near.q?'Nazar sandığı! ':near.name+' kafeste! ')+'Konuş düğmesine bas.',2.5)}
+    bTn.textContent=near&&near.tree?'Salla':near&&near.mon?'Kov':'Konuş';if(near&&near.mon){bTn.style.background='#E63946';bTn.style.boxShadow='0 5px 0 #A01F2A'}
+    if(near&&!paused&&!near.hinted){near.hinted=true;toast(near.mon?'👾 Kov düğmesine bas, canavarı İngilizce kov!':near.tree?near.name+'! Salla düğmesine bas.':near.fig?'Süper güç figürü! Konuş düğmesine bas.':(near.q?'Nazar sandığı! ':near.name+' kafeste! ')+'Konuş düğmesine bas.',2.5)}
     // pusula
     let tg=null,td=1e9;const tgts=cages.filter(c=>!c.free).concat(chest&&!chest.open&&(HAS('duduk')||cages.every(c=>c.free))?[chest]:[]);
     for(const c of tgts){const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<td){td=d;tg=c}}
@@ -1603,7 +1641,7 @@ function startAdv(LV,PTY){
     else toast(TYPE==='kosu'?(100+10*(S.upg.sure||0))+' saniyede 35 altın balık topla!':TYPE==='hediye'?'Kediyi kurtar, çatıdaki nazar sandığını bul!':TYPE==='cati'?'Merdivenlerden çatılara çık, kedileri kurtar!':'Altın ışık sütunlarındaki 3 kediyi kurtar!',3.2);
     if(HAS('duduk'))sfx(180,170,0.8,'sawtooth',0.05)},2600);
   raf=requestAnimationFrame(loop);
-  window.__adv={trees,get fruits(){return fruits},get fig(){return fig},act,PWo:PW,openMap,closeMap,setWp,get wp(){return wp},openHelp,ghosts,owners:()=>PM?owners():null,partyEnd:()=>partyEnd(),P,cages,get chest(){return chest},openTalk,step,get near(){return near},finish,PW,TYPE,roofs,get nCoins(){return nCoins}};
+  window.__adv={traps,mons,banish,trees,get fruits(){return fruits},get fig(){return fig},act,PWo:PW,openMap,closeMap,setWp,get wp(){return wp},openHelp,ghosts,owners:()=>PM?owners():null,partyEnd:()=>partyEnd(),P,cages,get chest(){return chest},openTalk,step,get near(){return near},finish,PW,TYPE,roofs,get nCoins(){return nCoins}};
 }
 
 home();
