@@ -42,7 +42,7 @@ h1,h2{margin:0;line-height:1.05}
 <main id="app" aria-live="polite"><h1>My Cat</h1><p>Oyun yükleniyor…</p></main>
 <script>
 {
-const APP_VERSION='14';
+const APP_VERSION='15';
 let inAdv=false;
 /* otomatik güncelleme: GitHub'daki yeni sürümü fark edip kendini yeniler */
 try{if(/github\.io$/.test(location.hostname)){
@@ -1695,6 +1695,9 @@ async function checkLic(key,dev){
     if(exp!=='0'){const end=new Date(+exp.slice(0,4),+exp.slice(4,6)-1,+exp.slice(6,8),23,59,59);if(Date.now()>end)return {ok:false,why:'Lisans süresi doldu ('+exp.slice(6,8)+'.'+exp.slice(4,6)+'.'+exp.slice(0,4)+'). Yeni lisans al.',expired:true}}
     return {ok:true,name,exp}}catch(e){return {ok:false,why:'Lisans kontrol edilemedi. Oyunu https adresinden aç.'}}}
 async function licGate(){
+  let on=null;try{const r=await fetch('lisans.json?t='+Date.now(),{cache:'no-store'});if(r.ok){on=!!(await r.json()).aktif;try{localStorage.setItem('mycat-licon',on?'1':'0')}catch(e){}}}catch(e){}
+  if(on===null){try{on=localStorage.getItem('mycat-licon')==='1'}catch(e){on=false}}
+  if(!on){home();return}
   const dev=devCode();let saved='';try{saved=localStorage.getItem(LIC_KEY)||''}catch(e){}
   const urlKey=new URLSearchParams(location.search).get('lisans');
   if(urlKey){const r=await checkLic(urlKey,dev);if(r.ok){try{localStorage.setItem(LIC_KEY,urlKey.trim())}catch(e){}history.replaceState(null,'',location.pathname);home();return}}
