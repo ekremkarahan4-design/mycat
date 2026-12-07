@@ -42,7 +42,7 @@ h1,h2{margin:0;line-height:1.05}
 <main id="app" aria-live="polite"><h1>My Cat</h1><p>Oyun yükleniyor…</p></main>
 <script>
 {
-const APP_VERSION='9';
+const APP_VERSION='10';
 let inAdv=false;
 /* otomatik güncelleme: GitHub'daki yeni sürümü fark edip kendini yeniler */
 try{if(/github\.io$/.test(location.hostname)){
@@ -58,15 +58,44 @@ const ANIMALS = [
   {id:'lion',name:'Leo',tr:'Aslan',sup:'Süper Aslan'},{id:'penguin',name:'Pengo',tr:'Penguen',sup:'Süper Penguen'},
   {id:'girl',name:'Ela',tr:'Kız',sup:'Süper Ela',human:true},{id:'boy',name:'Efe',tr:'Erkek',sup:'Süper Efe',human:true}];
 const isHuman=id=>id==='girl'||id==='boy';
-/* kostüm dolabı */
-const OUTFITS=[['tisort','Tişört',0],['elbise','Elbise',0],['super','Süper kostüm',0],['esofman','Eşofman',0]];
+/* mağaza ve kostümler: [id, ad, balık fiyatı, yıldız fiyatı, renk] (-1 = gizli hediye) */
+const OUTFITS=[['tisort','Tişört',0,0],['elbise','Elbise',0,0],['super','Süper kostüm',0,0],['esofman','Eşofman',0,0]];
 const OCOLORS=['#FF6B5B','#2F7FE0','#2BB673','#7B61FF','#FFC93C','#FF8FB1'];
-const GLASSES=[['yok','Gözlüksüz',0],['yuvarlak','Yuvarlak',0],['gunes','Güneş gözlüğü',0],['yildiz','Yıldız',100],['kalp','Kalp',100]];
-const CAPES=[['yok','Pelerinsiz',0,''],['kirmizi','Kırmızı',0,'#E63946'],['mor','Mor',0,'#7B61FF'],['altin','Altın',200,'#FFC93C'],['lale','Lale (gizli hediye)',-1,'#D7263D']];
+const GLASSES=[['yok','Gözlüksüz',0,0],['yuvarlak','Yuvarlak',0,0],['gunes','Güneş gözlüğü',0,0],['yildiz','Yıldız',100,0],['kalp','Kalp',100,0]];
+const CAPES=[['yok','Pelerinsiz',0,0,''],['kirmizi','Kırmızı',0,0,'#E63946'],['mor','Mor',0,0,'#7B61FF'],['altin','Altın',200,0,'#FFC93C'],['gokkusagi','Gökkuşağı',0,15,'url(#rb)'],['lale','Lale (gizli hediye)',-1,0,'#D7263D']];
+const HATS=[['yok','Şapkasız',0,0],['kep','Kep',50,0],['fes','Fes',120,0],['cicek','Çiçek tacı',80,0],['sihirbaz','Sihirbaz şapkası',150,0],['tac','Altın taç',0,10]];
+const HAIRS=[['kisa','Kısa',0,0],['uzun','Uzun',0,0],['orgu','İki örgü',0,0],['atkuyrugu','At kuyruğu',40,0],['kivircik','Kıvırcık',60,0]];
+const HAIRC=[['#3B2416','Siyah',0,0],['#6B3A1E','Kahve',0,0],['#E8B04A','Sarı',30,0],['#E0457B','Pembe',80,0],['#3B82F6','Mavi',0,5]];
+const UPG=[['hiz','Hızlı Pati','Koşu hızı her seviyede +%10',[100,200,400]],['zip','Yay Bacaklar','Zıplama her seviyede +%8',[100,200,400]],['mik','Balık Mıknatısı','Balıklar uzaktan sana gelir',[150,300,500]],['kal','Kestane Cebi','Bölüme kalkanla başla',[120,240,400]],['sure','Kum Saati','Koşu bölümlerinde +10 saniye',[80,160,300]]];
+const VEHS=[['yaya','Yürü',0,0,'all'],['paten','Gökkuşağı paten',250,0,'all'],['kaykay','Kaykay',180,0,'all'],['bisiklet','Bisiklet',0,0,'human'],['motor','Motor',0,0,'human'],['araba','Araba',0,0,'human']];
+const EYES={cat:[45,62,75],fox:[44,62,76],panda:[43,58,77],rabbit:[46,66,74],lion:[48,58,72],penguin:[46,62,74],girl:[50,55,70],boy:[50,55,70]};
+const HATY={cat:34,fox:32,panda:24,rabbit:40,lion:22,penguin:24,girl:26,boy:26};
+const defLook=id=>({outfit:'super',color:0,glasses:'yok',cape:isHuman(id)?'kirmizi':'yok',hat:'yok',hair:id==='girl'?'orgu':'kisa',hc:id==='girl'?1:0});
+const lookOf=id=>{S.looks=S.looks||{};if(!S.looks[id])S.looks[id]=defLook(id);return Object.assign(defLook(id),S.looks[id])};
+const nameOf=id=>(S.names&&S.names[id])||animal(id).name;
+const starsTotal=()=>Object.values(S.ist.stars||{}).reduce((a,b)=>a+b,0)+Object.values(S.stars||{}).reduce((a,b)=>a+b,0);
+const starsLeft=()=>starsTotal()-(S.starSpent||0);
+function glassesSVG(g,x1,y,x2){
+  if(g==='yuvarlak')return `<g fill="none" stroke="#1B2A4A" stroke-width="2.4"><circle cx="${x1}" cy="${y}" r="8"/><circle cx="${x2}" cy="${y}" r="8"/><path d="M${x1+8} ${y} L${x2-8} ${y}"/></g>`;
+  if(g==='gunes')return `<rect x="${x1-10}" y="${y-6}" width="19" height="12" rx="5" fill="#1B2A4A"/><rect x="${x2-9}" y="${y-6}" width="19" height="12" rx="5" fill="#1B2A4A"/><path d="M${x1+9} ${y-2} L${x2-9} ${y-2}" stroke="#1B2A4A" stroke-width="2.5"/>`;
+  if(g==='yildiz')return `<path d="M${x1} ${y-9} ${STAR}" fill="#FFC93C" stroke="#B86B00" stroke-width="1.2"/><path d="M${x2} ${y-9} ${STAR}" fill="#FFC93C" stroke="#B86B00" stroke-width="1.2"/>`;
+  if(g==='kalp')return `<path d="M${x1} ${y+7} C${x1-12} ${y-1} ${x1-8} ${y-11} ${x1} ${y-5} C${x1+8} ${y-11} ${x1+12} ${y-1} ${x1} ${y+7}Z" fill="#FF6B8A"/><path d="M${x2} ${y+7} C${x2-12} ${y-1} ${x2-8} ${y-11} ${x2} ${y-5} C${x2+8} ${y-11} ${x2+12} ${y-1} ${x2} ${y+7}Z" fill="#FF6B8A"/>`;
+  return '';
+}
+function hatSVG(h,y){
+  if(h==='kep')return `<path d="M40 ${y} C40 ${y-18} 80 ${y-18} 80 ${y}Z" fill="#2F7FE0"/><rect x="60" y="${y-3}" width="28" height="6" rx="3" fill="#1E5FB0"/><circle cx="60" cy="${y-15}" r="3" fill="#1E5FB0"/>`;
+  if(h==='fes')return `<path d="M46 ${y} L50 ${y-20} L70 ${y-20} L74 ${y}Z" fill="#C8102E"/><path d="M60 ${y-20} Q74 ${y-18} 71 ${y-4}" stroke="#1B2A4A" stroke-width="2.4" fill="none"/><circle cx="71" cy="${y-3}" r="2.5" fill="#1B2A4A"/>`;
+  if(h==='cicek')return [40,50,60,70,80].map((x,i)=>`<circle cx="${x}" cy="${y-3-(i%2)*3}" r="5.5" fill="${['#FF8FB1','#FFC93C','#C9B8FF','#FF6B5B','#9FE0A8'][i]}"/><circle cx="${x}" cy="${y-3-(i%2)*3}" r="2" fill="#fff"/>`).join('');
+  if(h==='sihirbaz')return `<ellipse cx="60" cy="${y}" rx="24" ry="5" fill="#3A2A9A"/><path d="M44 ${y} L64 ${y-38} L76 ${y}Z" fill="#5B3FE0"/><path d="M60 ${y-24} ${STAR}" fill="#FFC93C"/>`;
+  if(h==='tac')return `<path d="M44 ${y-18} L50 ${y-8} L60 ${y-22} L70 ${y-8} L76 ${y-18} L74 ${y} L46 ${y}Z" fill="#FFC93C" stroke="#B86B00" stroke-width="2"/>`;
+  return '';
+}
 function humanSVG(id,L){
-  const skin='#F5C9A4',hair=id==='girl'?'#6B3A1E':'#3B2416',oc=OCOLORS[L.color||0],dress=L.outfit==='elbise';
+  const skin='#F5C9A4',hair=HAIRC[L.hc||0][0],oc=OCOLORS[L.color||0],dress=L.outfit==='elbise',hs=L.hair;
   let s='';
-  if(id==='girl')s+=`<path d="M26 56 C22 18 98 18 94 56 L98 98 C84 104 36 104 22 98Z" fill="${hair}"/>`;
+  if(hs==='uzun')s+=`<path d="M26 56 C22 18 98 18 94 56 L98 98 C84 104 36 104 22 98Z" fill="${hair}"/>`;
+  if(hs==='atkuyrugu')s+=`<path d="M84 30 C104 34 108 66 96 84 C94 66 90 46 80 38Z" fill="${hair}"/>`;
+  if(hs==='kivircik')[[30,46],[36,30],[50,22],[70,22],[84,30],[90,46],[28,62],[92,62]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="10" fill="${hair}"/>`);
   s+=`<rect x="53" y="76" width="14" height="14" fill="${skin}"/>`;
   s+=dress?`<path d="M20 120 L36 90 C44 84 76 84 84 90 L100 120Z" fill="${oc}"/><path d="M46 88 Q60 98 74 88" stroke="#fff" stroke-width="4" fill="none"/>`
           :`<path d="M22 120 C22 96 40 86 60 86 C80 86 98 96 98 120Z" fill="${oc}"/>`;
@@ -74,14 +103,11 @@ function humanSVG(id,L){
   if(L.outfit==='esofman')s+=`<path d="M34 92 L28 120 M86 92 L92 120" stroke="#fff" stroke-width="4"/><path d="M60 88 L60 120" stroke="#fff" stroke-width="2"/>`;
   if(L.outfit==='tisort')s+=`<path d="M50 87 Q60 94 70 87" stroke="#fff" stroke-width="3" fill="none"/>`;
   s+=`<circle cx="60" cy="52" r="28" fill="${skin}"/>`;
-  s+=id==='girl'?`<path d="M32 52 C28 20 92 20 88 52 C78 36 50 34 32 52Z" fill="${hair}"/><circle cx="27" cy="62" r="8" fill="${hair}"/><circle cx="93" cy="62" r="8" fill="${hair}"/><circle cx="29" cy="54" r="3.5" fill="#FF6B8A"/><circle cx="91" cy="54" r="3.5" fill="#FF6B8A"/>`
-               :`<path d="M32 48 C30 18 90 18 88 48 C80 36 64 31 46 37 C40 40 35 44 32 48Z" fill="${hair}"/>`;
+  if(hs==='kisa')s+=`<path d="M32 48 C30 18 90 18 88 48 C80 36 64 31 46 37 C40 40 35 44 32 48Z" fill="${hair}"/>`;
+  else if(hs==='kivircik')s+=`<path d="M34 44 C36 26 84 26 86 44 C76 36 44 36 34 44Z" fill="${hair}"/>`;
+  else s+=`<path d="M32 52 C28 20 92 20 88 52 C78 36 50 34 32 52Z" fill="${hair}"/>`;
+  if(hs==='orgu')s+=`<circle cx="27" cy="62" r="8" fill="${hair}"/><circle cx="93" cy="62" r="8" fill="${hair}"/><circle cx="29" cy="54" r="3.5" fill="#FF6B8A"/><circle cx="91" cy="54" r="3.5" fill="#FF6B8A"/>`;
   s+=`<circle cx="50" cy="55" r="3.6" fill="#1B2A4A"/><circle cx="70" cy="55" r="3.6" fill="#1B2A4A"/><circle cx="43" cy="63" r="4" fill="#FF8FA3" opacity=".55"/><circle cx="77" cy="63" r="4" fill="#FF8FA3" opacity=".55"/><path d="M52 65 Q60 71 68 65" stroke="#1B2A4A" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-  const g=L.glasses;
-  if(g==='yuvarlak')s+=`<g fill="none" stroke="#1B2A4A" stroke-width="2.4"><circle cx="50" cy="55" r="8"/><circle cx="70" cy="55" r="8"/><path d="M58 55 L62 55"/></g>`;
-  if(g==='gunes')s+=`<rect x="40" y="49" width="18" height="12" rx="5" fill="#1B2A4A"/><rect x="62" y="49" width="18" height="12" rx="5" fill="#1B2A4A"/><path d="M58 53 L62 53" stroke="#1B2A4A" stroke-width="2.5"/>`;
-  if(g==='yildiz')s+=`<path d="M50 46 ${STAR}" fill="#FFC93C" stroke="#B86B00" stroke-width="1.2"/><path d="M70 46 ${STAR}" fill="#FFC93C" stroke="#B86B00" stroke-width="1.2"/><path d="M57 53 L63 53" stroke="#B86B00" stroke-width="2"/>`;
-  if(g==='kalp')s+=`<path d="M50 62 C38 54 42 44 50 50 C58 44 62 54 50 62Z" fill="#FF6B8A"/><path d="M70 62 C58 54 62 44 70 50 C78 44 82 54 70 62Z" fill="#FF6B8A"/>`;
   return s;
 }
 const RANKS = [{n:'Yavru',min:1,skill:'Başlangıç görünümü'},{n:'Kaşif',min:10,skill:'Yeşil kaşif atkısı'},{n:'Kahraman',min:25,skill:'Kahraman pelerini'},{n:'Usta',min:50,skill:'Usta tacı'},{n:'Süper',min:100,skill:'Altın hale ve süper pelerin, sonsuz'}];
@@ -90,26 +116,27 @@ const THEMES = ['Pamuk’un Bahçesi','Sihirli Orman','Güneşli Sahil','Kalabal
 const KEY='mycat-v1';
 let S = {lv:1,xp:0,ch:1,ani:'cat',stars:{},weak:{},weakItems:{},seen:[],fish:0,look:{outfit:'super',color:0,glasses:'yok',cape:'kirmizi'},owned:[],ist:{done:{},stars:{},gifts:[]},veh:'yaya'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
-S.look=Object.assign({outfit:'super',color:0,glasses:'yok',cape:'kirmizi'},S.look||{});S.ist=Object.assign({done:{},stars:{},gifts:[]},S.ist||{});S.owned=S.owned||[];S.fish=S.fish||0;
+S.looks=S.looks||{};if(S.look&&!S.looks.girl){S.looks.girl=Object.assign({},S.look,{hair:'orgu',hc:1});S.looks.boy=Object.assign({},S.look,{hair:'kisa',hc:0})}S.names=S.names||{};S.upg=Object.assign({hiz:0,zip:0,mik:0,kal:0,sure:0},S.upg||{});S.starSpent=S.starSpent||0;S.ist=Object.assign({done:{},stars:{},gifts:[]},S.ist||{});S.owned=S.owned||[];S.fish=S.fish||0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const need=lv=>100+20*lv;
 const stageOf=lv=>lv>=100?5:lv>=50?4:lv>=25?3:lv>=10?2:1;
 const animal=id=>ANIMALS.find(a=>a.id===id)||ANIMALS[0];
-const rankName=(a,st)=>st===5?a.sup:RANKS[st-1].n+' '+a.name;
+const rankName=(a,st)=>st===5?'Süper '+nameOf(a.id):RANKS[st-1].n+' '+nameOf(a.id);
 const STAR='l3 6 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1z';
 function draw(id,st,size,label){
-  let b='',f='';
+  let b='',f='';const hum=isHuman(id),L=lookOf(id),cape=CAPES.find(c=>c[0]===L.cape),e=EYES[id];
   if(st>=5)b+='<circle cx="60" cy="64" r="59" fill="#FFE9A3"/><circle cx="60" cy="64" r="52" fill="#FFF4CC"/>';
-  const hum=isHuman(id),cape=hum?CAPES.find(c=>c[0]===S.look.cape):null;
-  if(hum&&cape&&cape[3])b+=`<path d="M14 80 Q8 114 34 117 L86 117 Q112 114 106 80Z" fill="${cape[3]}"${st===5||cape[0]==='altin'?' stroke="#FFC93C" stroke-width="3"':''}/>`;
+  if(cape&&cape[4])b+=`<path d="M14 80 Q8 114 34 117 L86 117 Q112 114 106 80Z" fill="${cape[4]}"${st===5||cape[0]==='altin'?' stroke="#FFC93C" stroke-width="3"':''}/>`;
   else if(st>=3)b+=`<path d="M14 76 Q8 114 34 117 L86 117 Q112 114 106 76Z" fill="${{3:'#FF6B5B',4:'#7B61FF',5:'#E63946'}[st]}"${st===5?' stroke="#FFC93C" stroke-width="3"':''}/>`;
   if(st>=2&&!hum)f+=`<path d="M26 96 Q60 110 94 96 L94 104 Q60 118 26 104Z" fill="${st===5?'#FFC93C':'#2BB673'}"/>`;
-  if(st>=4)f+='<path d="M44 8 L50 18 L60 4 L70 18 L76 8 L74 26 L46 26Z" fill="#FFC93C" stroke="#B86B00" stroke-width="2"/>';
+  if(e&&L.glasses!=='yok')f+=glassesSVG(L.glasses,e[0],e[1],e[2]);
+  if(L.hat!=='yok')f+=hatSVG(L.hat,HATY[id]||28);else if(st>=4)f+='<path d="M44 8 L50 18 L60 4 L70 18 L76 8 L74 26 L46 26Z" fill="#FFC93C" stroke="#B86B00" stroke-width="2"/>';
   if(st>=5)f+=`<circle cx="60" cy="106" r="9" fill="#E63946" stroke="#FFC93C" stroke-width="2"/><path d="M60 99 ${STAR}" fill="#FFC93C"/><path d="M104 16 ${STAR}" fill="#FFC93C" stroke="#B86B00" stroke-width="1.2"/><path d="M14 20 ${STAR}" fill="#FFC93C" stroke="#B86B00" stroke-width="1.2"/>`;
   const a=label?`role="img" aria-label="${esc(label)}"`:'aria-hidden="true"';
-  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" ${a}>${b}${hum?humanSVG(id,S.look):(BODIES[id]||BODIES.cat)}${f}</svg>`;
+  const defs=cape&&cape[0]==='gokkusagi'?'<defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF6B5B"/><stop offset=".25" stop-color="#FFC93C"/><stop offset=".5" stop-color="#2BB673"/><stop offset=".75" stop-color="#2F7FE0"/><stop offset="1" stop-color="#7B61FF"/></linearGradient></defs>':'';
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" ${a}>${defs}${b}${hum?humanSVG(id,L):(BODIES[id]||BODIES.cat)}${f}</svg>`;
 }
 const papi=s=>`<svg viewBox="0 0 120 120" width="${s}" height="${s}" aria-hidden="true">${BODIES.parrot}</svg>`;
 const icon={back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>',
@@ -321,49 +348,68 @@ function home(){
     <div class="row sp small" style="font-weight:700"><span>${S.xp} / ${need(S.lv)} XP</span><span>${st<5?'Sonraki rütbe: Seviye '+RANKS[st].min:'Süper form · sonsuz'}</span></div></div>
   </section>
   <button class="btn b-coral" id="play">${ch.boss?'Canavarla savaş':'Maceraya başla'} · Bölüm ${S.ch}</button>
-  <button class="btn b-green" id="adv3d">İstanbul Macerası · 3D</button>
+  ${(S.ist.done.fatih||0)>0&&(S.ist.done.fatih||0)<25?`<button class="btn b-green" id="cont">Kaldığın yerden devam · Fatih ${(S.ist.done.fatih||0)+1}</button>`:''}
+  <button class="btn ${(S.ist.done.fatih||0)>0?'b-white':'b-green'}" id="adv3d">İstanbul Macerası · 3D haritası</button>
   <div class="g2"><button class="btn b-violet" id="chars" style="font-size:17px">Karakter seç</button><button class="btn b-white" id="evo" style="font-size:17px;min-height:58px">Gelişim yolu</button></div>
-  ${isHuman(S.ani)?'<button class="btn b-white" id="wardrobe">Kostüm dolabı</button>':''}
+  <button class="btn b-white" id="shop" style="display:flex;gap:8px">${fishIcon(18)} Mağaza ve kostümler</button>
   <section class="card"><div style="font-weight:800;margin-bottom:8px">Sonsuz Yol</div><div style="display:flex;flex-direction:column;gap:10px">${path}</div></section>
   <button class="btn b-white" id="multi">Arkadaşla oyna · takım yarışı · serbest oyun</button>
   <details class="small"><summary>Deneme ayarları</summary><div class="g2" style="margin-top:8px"><button class="btn b-white" id="lvup">+5 seviye, +300 balık</button><button class="btn b-white" id="reset">Sıfırla</button></div></details>`;
-  play.onclick=()=>startChapter();adv3d.onclick=advScreen;if(window.wardrobe&&isHuman(S.ani))wardrobe.onclick=wardrobeScreen;chars.onclick=charScreen;evo.onclick=evoScreen;multi.onclick=multiScreen;
+  play.onclick=()=>startChapter();adv3d.onclick=advScreen;shop.onclick=()=>shopScreen();if(window.cont)cont.onclick=()=>{cont.disabled=true;cont.textContent='İstanbul yükleniyor…';loadThree(()=>startAdv(Math.min(25,(S.ist.done.fatih||0)+1)),()=>{cont.disabled=false;cont.textContent='Bağlantı yok, tekrar dene'})};chars.onclick=charScreen;evo.onclick=evoScreen;multi.onclick=multiScreen;
   lvup.onclick=()=>{S.lv+=5;S.fish+=300;save();home()};
   reset.onclick=e=>{if(e.target.dataset.sure){try{localStorage.removeItem(KEY)}catch(x){}S={lv:1,xp:0,ch:1,ani:'cat',stars:{},weak:{},weakItems:{},seen:[],fish:0,look:{outfit:'super',color:0,glasses:'yok',cape:'kirmizi'},owned:[],ist:{done:{},stars:{},gifts:[]},veh:'yaya'};home()}else{e.target.dataset.sure=1;e.target.textContent='Emin misin? Tekrar bas'}};
 }
 const top=(title)=>`<div class="row"><button class="ico" id="back" aria-label="Geri">${icon.back}</button><h2 style="font-size:26px">${title}</h2></div>`;
 function charScreen(){const st=stageOf(S.lv);
-  app.innerHTML=top('Karakterini seç')+`<p class="small" style="margin:0">İstediğin an değiştir. Seviyen, yıldızların ve rütben kaybolmaz. Ela ve Efe süper kostüm giyer, 3D macerada bisiklet, motor ve araba kullanır.</p>
-  <div class="g2">${ANIMALS.map(a=>`<button class="card pick" data-id="${a.id}" style="border:0;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;outline:${a.id===S.ani?'4px solid var(--coral)':'none'}">${draw(a.id,st,110)}<b style="font-size:20px">${esc(a.name)}</b><span class="small">${esc(a.tr)}${a.id===S.ani?' · seçili':''}</span></button>`).join('')}</div>`;
-  back.onclick=home;app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{S.ani=b.dataset.id;save();speak([{t:animal(S.ani).name,l:'tr-TR'}]);isHuman(S.ani)?wardrobeScreen():charScreen()});
+  app.innerHTML=top('Karakterini seç')+`<p class="small" style="margin:0">İstediğin an değiştir. Seviyen, yıldızların ve rütben kaybolmaz. Mağazadan isim, şapka, gözlük ve pelerin seçebilirsin.</p>
+  <div class="g2">${ANIMALS.map(a=>`<button class="card pick" data-id="${a.id}" style="border:0;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;outline:${a.id===S.ani?'4px solid var(--coral)':'none'}">${draw(a.id,st,110)}<b style="font-size:20px">${esc(nameOf(a.id))}</b><span class="small">${esc(a.tr)}${a.id===S.ani?' · seçili':''}</span></button>`).join('')}</div><button class="btn b-violet" id="toShop">İsim ver ve kostüm seç</button>`;
+  back.onclick=home;toShop.onclick=()=>shopScreen();app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{S.ani=b.dataset.id;if(!isHuman(S.ani)&&['bisiklet','motor','araba'].includes(S.veh))S.veh='yaya';save();speak([{t:nameOf(S.ani),l:'tr-TR'}]);charScreen()});
 }
 function fishIcon(s){return `<svg width="${s*1.5}" height="${s}" viewBox="0 0 70 44" aria-hidden="true"><path d="M6 22 C16 4 44 4 54 22 C44 40 16 40 6 22Z" fill="#FFCF3A" stroke="#B86B00" stroke-width="4"/><path d="M54 22 L68 8 L66 22 L68 36Z" fill="#FFCF3A" stroke="#B86B00" stroke-width="4" stroke-linejoin="round"/><circle cx="18" cy="19" r="3.5" fill="#1B2A4A"/></svg>`}
-function wardrobeScreen(){
-  const a=animal(S.ani),L=S.look,st=stageOf(S.lv);
-  const opt=(group,list)=>list.map(o=>{const id=o[0],price=o[2],own=price===0||S.owned.includes(group+':'+id)||(id==='lale'&&S.ist.gifts.includes('lale')),sel=L[group]===id;
-    const lab=price<0&&!own?'Gizli hediye':price>0&&!own?price+' balık':'';
-    return `<button class="pick" data-g="${group}" data-v="${id}" data-p="${price}" style="border:0;font:inherit;cursor:pointer;border-radius:14px;min-height:44px;padding:4px 12px;background:${sel?'var(--violet)':'#fff'};color:${sel?'#fff':'var(--ink)'};box-shadow:0 3px 0 #CFE3F5;font-weight:700;opacity:${own?1:.75}">${esc(o[1])}${lab?`<div style="font-size:12px">${lab}</div>`:''}</button>`}).join('');
-  app.innerHTML=top('Kostüm dolabı')+`
-  <section class="card" style="display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center">${draw(a.id,st,190,a.name)}<b style="font-size:22px">${esc(a.name)}</b><div class="small" style="display:flex;align-items:center;gap:4px">${fishIcon(16)} ${S.fish} altın balık</div></section>
-  <section class="card"><b>Karakter</b><div class="g2" style="margin-top:8px"><button class="pick" data-g="who" data-v="girl" style="border:0;font:inherit;border-radius:14px;min-height:48px;font-weight:800;background:${S.ani==='girl'?'var(--coral)':'#fff'};color:${S.ani==='girl'?'#fff':'var(--ink)'};box-shadow:0 3px 0 #CFE3F5">Ela (kız)</button><button class="pick" data-g="who" data-v="boy" style="border:0;font:inherit;border-radius:14px;min-height:48px;font-weight:800;background:${S.ani==='boy'?'var(--coral)':'#fff'};color:${S.ani==='boy'?'#fff':'var(--ink)'};box-shadow:0 3px 0 #CFE3F5">Efe (erkek)</button></div></section>
-  <section class="card"><b>Kıyafet</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${opt('outfit',OUTFITS)}</div>
-    <div class="row" style="gap:8px;margin-top:10px">${OCOLORS.map((c,i)=>`<button class="pick" data-g="color" data-v="${i}" data-p="0" aria-label="Renk ${i+1}" style="width:44px;height:44px;border-radius:50%;border:${L.color===i?'4px solid var(--ink)':'3px solid #fff'};background:${c};cursor:pointer"></button>`).join('')}</div></section>
-  <section class="card"><b>Gözlük</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${opt('glasses',GLASSES)}</div></section>
-  <section class="card"><b>Pelerin</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${opt('cape',CAPES)}</div></section>
+function shopScreen(tab){
+  tab=tab||'kostum';const id=S.ani,a=animal(id),L=lookOf(id),st=stageOf(S.lv),hum=isHuman(id);
+  const owns=(g,o)=>o[2]===0&&o[3]===0||S.owned.includes(g+':'+o[0])||(o[0]==='lale'&&S.ist.gifts.includes('lale'));
+  const price=o=>o[2]<0?'Gizli hediye':o[3]>0?o[3]+' yıldız':o[2]+' balık';
+  const row=(g,list,cur)=>list.map(o=>{const own=owns(g,o),sel=String(cur)===String(o[0]);
+    return `<button class="sb" data-g="${g}" data-v="${o[0]}" style="border:0;font:inherit;cursor:pointer;border-radius:14px;min-height:46px;padding:4px 12px;background:${sel?'var(--violet)':'#fff'};color:${sel?'#fff':'var(--ink)'};box-shadow:0 3px 0 #CFE3F5;font-weight:700">${esc(o[1])}${own?'':`<div style="font-size:12px;color:${sel?'#fff':'#B86B00'}">${price(o)}</div>`}</button>`}).join('');
+  const sec=(t,html)=>`<section class="card"><b>${t}</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${html}</div></section>`;
+  const tabs=[['kostum','Kostüm'],['guc','Güçler'],['arac','Araçlar']].map(([k,l])=>`<button class="tb" data-t="${k}" style="flex:1;border:0;font:inherit;font-weight:800;border-radius:14px;min-height:46px;cursor:pointer;background:${tab===k?'var(--coral)':'#fff'};color:${tab===k?'#fff':'var(--ink)'};box-shadow:0 3px 0 #CFE3F5">${l}</button>`).join('');
+  let body='';
+  if(tab==='kostum'){
+    body=`<section class="card"><b>Karakterin adı</b><form id="nf" class="row" style="gap:8px;margin-top:8px"><label for="ni" style="position:absolute;left:-9999px">Ad</label><input id="ni" maxlength="14" value="${esc(nameOf(id))}" style="flex:1;min-width:0;font:17px 'Baloo 2';border:2px solid #CFE3F5;border-radius:14px;padding:0 12px;min-height:48px"><button class="btn b-violet" style="width:auto;min-height:48px;font-size:16px;padding:0 16px">Kaydet</button></form></section>`
+      +(hum?sec('Kıyafet',row('outfit',OUTFITS,L.outfit)+`<div class="row" style="gap:8px;width:100%">${OCOLORS.map((c,i)=>`<button class="sb" data-g="color" data-v="${i}" aria-label="Renk ${i+1}" style="width:44px;height:44px;border-radius:50%;border:${L.color===i?'4px solid var(--ink)':'3px solid #fff'};background:${c};cursor:pointer"></button>`).join('')}</div>`)+sec('Saç modeli',row('hair',HAIRS,L.hair))+sec('Saç rengi',row('hc',HAIRC.map((h,i)=>[i,h[1],h[2],h[3]]),L.hc)):'')
+      +sec('Şapka',row('hat',HATS,L.hat))+sec('Gözlük',row('glasses',GLASSES,L.glasses))+sec('Pelerin',row('cape',CAPES,L.cape));
+  }
+  if(tab==='guc')body=UPG.map(u=>{const lv=S.upg[u[0]]||0,max=lv>=3;return `<section class="card row sp"><div><b style="font-size:18px">${esc(u[1])}</b> <span class="tag" style="background:#EAF2FF">Sv ${lv}/3</span><div class="small">${esc(u[2])}</div><div style="display:flex;gap:4px;margin-top:4px">${[0,1,2].map(i=>`<span style="width:30px;height:8px;border-radius:4px;background:${i<lv?'var(--green)':'#E6EEF7'}"></span>`).join('')}</div></div>${max?'<span class="tag" style="background:#DDF6E8;color:#1E7A4A">Tam</span>':`<button class="btn b-green ub" data-u="${u[0]}" style="width:auto;min-height:48px;font-size:15px;padding:0 14px">${u[3][lv]} balık</button>`}</section>`}).join('');
+  if(tab==='arac')body=sec('Araç seç (3D macerada Araç düğmesiyle değişir)',row('veh',VEHS.filter(v=>v[4]==='all'||hum),S.veh||'yaya'))+`<p class="small" style="margin:0">Gökkuşağı paten ve kaykay her karaktere uyar. Bisiklet, motor ve araba Ela ile Efe içindir.</p>`;
+  app.innerHTML=top('Mağaza')+`
+  <section class="card" style="display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center">${draw(id,st,170,nameOf(id))}<b style="font-size:22px">${esc(nameOf(id))}</b>
+    <div class="row" style="gap:12px;font-weight:800"><span class="row" style="gap:4px">${fishIcon(16)} ${S.fish}</span><span style="color:#B86B00">★ ${starsLeft()} yıldız</span></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px">${ANIMALS.map(x=>`<button class="cb" data-c="${x.id}" aria-label="${esc(nameOf(x.id))}" style="border:0;border-radius:14px;padding:2px;cursor:pointer;background:${x.id===id?'var(--coral)':'#EEF3F9'}">${draw(x.id,1,40)}</button>`).join('')}</div></section>
+  <div class="row" style="gap:8px">${tabs}</div>${body}
   <div id="wmsg" class="small" style="text-align:center;min-height:20px"></div>
   <button class="btn b-coral" id="wok">Hazırım!</button>`;
   back.onclick=home;wok.onclick=home;
-  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v,p=+b.dataset.p;
-    if(g==='who'){S.ani=v;save();return wardrobeScreen()}
-    if(g==='color'){L.color=+v;save();return wardrobeScreen()}
-    const key=g+':'+v,own=p===0||S.owned.includes(key)||(v==='lale'&&S.ist.gifts.includes('lale'));
-    if(!own){if(p<0){wmsg.textContent='Bu pelerin İstanbul macerasında gizli hediye sandığından çıkar.';return}
-      if(S.fish<p){wmsg.textContent='Yeterli altın balık yok: '+p+' gerekli, sende '+S.fish+'. İstanbul macerasında topla!';return}
-      S.fish-=p;S.owned.push(key);}
-    L[g]=v;save();wardrobeScreen()});
+  const msg=t=>{wmsg.textContent=t};
+  app.querySelectorAll('.tb').forEach(b=>b.onclick=()=>shopScreen(b.dataset.t));
+  app.querySelectorAll('.cb').forEach(b=>b.onclick=()=>{S.ani=b.dataset.c;if(!isHuman(S.ani)&&['bisiklet','motor','araba'].includes(S.veh))S.veh='yaya';save();shopScreen(tab)});
+  const nf=app.querySelector('#nf');if(nf)nf.onsubmit=e=>{e.preventDefault();const v=ni.value.trim().slice(0,14);S.names[id]=v||animal(id).name;save();speak([{t:'Merhaba '+nameOf(id)+'!',l:'tr-TR'}]);shopScreen(tab)};
+  app.querySelectorAll('.ub').forEach(b=>b.onclick=()=>{const u=UPG.find(x=>x[0]===b.dataset.u),lv=S.upg[u[0]]||0,p=u[3][lv];
+    if(S.fish<p)return msg('Yeterli altın balık yok: '+p+' gerekli, sende '+S.fish+'.');S.fish-=p;S.upg[u[0]]=lv+1;save();sfxUI();shopScreen('guc')});
+  const lists={outfit:OUTFITS,hair:HAIRS,hat:HATS,glasses:GLASSES,cape:CAPES,veh:VEHS,hc:HAIRC.map((h,i)=>[String(i),h[1],h[2],h[3]])};
+  app.querySelectorAll('.sb').forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v;
+    if(g==='color'){S.looks[id]=Object.assign(lookOf(id),{color:+v});save();return shopScreen(tab)}
+    const o=lists[g].find(x=>String(x[0])===v);
+    if(!owns(g,o)){if(o[2]<0)return msg('Bu pelerin İstanbul macerasında gizli hediye sandığından çıkar.');
+      if(o[3]>0){if(starsLeft()<o[3])return msg('Yeterli yıldız yok: '+o[3]+' gerekli. Bölümlerde 3 yıldız topla!');S.starSpent=(S.starSpent||0)+o[3]}
+      else{if(S.fish<o[2])return msg('Yeterli altın balık yok: '+o[2]+' gerekli, sende '+S.fish+'.');S.fish-=o[2]}
+      S.owned.push(g+':'+o[0]);sfxUI()}
+    if(g==='veh')S.veh=v;else S.looks[id]=Object.assign(lookOf(id),{[g]:g==='hc'?+v:v});
+    save();shopScreen(tab)});
 }
+function sfxUI(){try{const A=new (window.AudioContext||window.webkitAudioContext)(),o=A.createOscillator(),g=A.createGain();o.frequency.value=880;g.gain.value=0.06;o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+0.12);setTimeout(()=>A.close(),300)}catch(e){}}
 function evoScreen(){const a=animal(S.ani),cur=stageOf(S.lv);
-  app.innerHTML=top('Gelişim yolu')+`<p class="small" style="margin:0">${esc(a.name)} her rütbede yeni görünüm ve yeni İngilizce beceri kazanır. Seviye 100’de <b>${esc(a.sup)}</b> olur.</p>
+  app.innerHTML=top('Gelişim yolu')+`<p class="small" style="margin:0">${esc(nameOf(a.id))} her rütbede yeni görünüm ve yeni İngilizce beceri kazanır. Seviye 100’de <b>Süper ${esc(nameOf(a.id))}</b> olur.</p>
   ${RANKS.map((r,i)=>`<div class="card row" style="${i+1===cur?'outline:4px solid var(--coral)':''}">${draw(a.id,i+1,i===4?110:88)}<div><b style="font-size:20px">${esc(i===4?a.sup:r.n)}</b><div class="small">Seviye ${r.min}${i<4?'–'+(RANKS[i+1].min-1):' → ∞'} · ${esc(r.skill)}</div>${i+1===cur?'<span class="tag" style="background:#FFE4E0;color:#B5302A">Şu an buradasın</span>':''}</div></div>`).join('')}
   <section class="card"><b>Tüm Süper formlar</b><div class="g3" style="margin-top:8px">${ANIMALS.filter(x=>!x.human).map(x=>`<div style="text-align:center">${draw(x.id,5,90)}<div class="small" style="font-weight:800">${esc(x.sup)}</div></div>`).join('')}</div></section>`;
   back.onclick=home;
@@ -448,7 +494,7 @@ function finish(){
     <h2 style="font-size:38px;color:#1E7A4A">${stars===3?'Mükemmel!':'Bölüm tamam!'}</h2>
     <div>Bu bölümde <b>+${G.gained} XP</b> · Seviye <b>${S.lv}</b></div>
     ${draw(a.id,st,evolved?220:160,rankName(a,st))}
-    ${evolved?`<div style="font-size:26px;font-weight:800;color:var(--violet)">${esc(a.name)} artık ${esc(rankName(a,st))}!</div><div class="small">Yeni beceri: ${esc(RANKS[st-1].skill)}</div>`:''}
+    ${evolved?`<div style="font-size:26px;font-weight:800;color:var(--violet)">${esc(nameOf(a.id))} artık ${esc(rankName(a,st))}!</div><div class="small">Yeni beceri: ${esc(RANKS[st-1].skill)}</div>`:''}
   </section>
   <button class="btn b-coral" id="go">Sonraki bölüm · ${S.ch}</button><button class="btn b-white" id="hm">Ana ekran</button>`;
   go.onclick=()=>startChapter();hm.onclick=home;
@@ -484,7 +530,10 @@ const RIDDLES=[['I am yellow and long. Monkeys love me. What am I?','Sarıyım v
  ['You drink me at breakfast. I am hot and red. What am I?','Kahvaltıda içilirim, sıcak ve kırmızıyım. Ben neyim?',['tea'],'Tea.'],
  ['I am red and I run on rails. What am I?','Kırmızıyım ve raylarda giderim. Ben neyim?',['tram','train'],'A tram.']];
 const CATNAMES=[['cat2','Tarçın'],['cat3','Duman'],['cat4','Gece'],['cat2','Lokum'],['cat3','Boncuk'],['cat4','Zeytin'],['cat2','Pati'],['cat3','Minnoş']];
-const VEH=[['yaya','Yürü',1,1],['bisiklet','Bisiklet',1.55,1],['motor','Motor',2.0,0.92],['araba','Araba',2.4,0.8]];
+const VEH=[['yaya','Yürü',1,1],['paten','Gökkuşağı paten',1.35,1.05],['kaykay','Kaykay',1.5,1],['bisiklet','Bisiklet',1.55,1],['motor','Motor',2.0,0.92],['araba','Araba',2.4,0.8]];
+const TPLS=['grid','sahil','yokus','carsi','meydan','surlar'],TPLNAME={grid:'Ara sokaklar',sahil:'Sahil ve vapur',yokus:'Yokuşlu mahalle',carsi:'Çarşı sokakları',meydan:'Büyük meydan',surlar:'Tarihi surlar'},TODNAME={sabah:'Sabah',ogle:'Öğle',gunbatimi:'Gün batımı',gece:'Gece'};
+const tplOf=LV=>FINALS[LV]?'grid':TPLS[(LV-1)%6],todOf=LV=>FINALS[LV]?['ogle','gunbatimi','sabah','gece','gunbatimi'][(LV/5-1)%5]:['ogle','sabah','gunbatimi','ogle','gece'][(LV*3+Math.floor(LV/5))%5],snowOf=LV=>LV%7===0;
+const vehAvail=id=>VEH.filter(v=>v[0]==='yaya'||((v[0]==='paten'||v[0]==='kaykay')&&S.owned.includes('veh:'+v[0]))||(isHuman(id)&&['bisiklet','motor','araba'].includes(v[0]))).map(v=>v[0]);
 
 function advScreen(){
   const done=S.ist.done.fatih||0,total=Object.values(S.ist.done).reduce((a,b)=>a+b,0);
@@ -496,7 +545,7 @@ function advScreen(){
       <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px">${Array.from({length:25},(_,i)=>{const n=i+1,open=n<=done+1,isF=!!FINALS[n],st=S.ist.stars['fatih:'+n]||0;
         return `<button class="lvb" data-n="${n}" ${open?'':'disabled'} style="border:0;font:inherit;min-height:52px;border-radius:14px;font-weight:800;cursor:${open?'pointer':'default'};background:${n===sel?'var(--coral)':n<=done?'var(--green)':open?'#fff':'#E6EEF7'};color:${n===sel||n<=done?'#fff':open?'var(--ink)':'#8A94A8'};box-shadow:0 3px 0 #CFE3F5;outline:${isF?'3px solid #FFC93C':'none'}">${n}<div style="font-size:11px;line-height:1">${n<=done?'<span style="color:#FFE27A">'+'★'.repeat(st)+'</span><span style="opacity:.35">'+'★'.repeat(3-st)+'</span>':isF?'tarihi':''}</div></button>`}).join('')}</div></section>
     <section class="card" style="display:flex;flex-direction:column;gap:4px">
-      <div class="small" style="font-weight:800;color:#C2410C">BÖLÜM ${sel} · ${esc(LTNAME[t]).toUpperCase()}</div>
+      <div class="small" style="font-weight:800;color:#C2410C">BÖLÜM ${sel} · ${esc(LTNAME[t]).toUpperCase()}</div><div class="small">Sahne: <b>${esc(FINALS[sel]?LMNAME[FINALS[sel]]+' meydanı':TPLNAME[tplOf(sel)])}</b> · ${esc(TODNAME[todOf(sel)])}${snowOf(sel)?' · karlı':''}</div>
       <b style="font-size:20px">${fin?esc(LMNAME[fin])+' finali':t==='kosu'?'100 saniyede 35 altın balık topla':t==='cati'?'Damdan dama zıpla, çatıdaki kedileri kurtar':t==='hediye'?'Çatılarda saklı nazar boncuklu sandığı bul':'Sokaklardaki 3 kediyi kurtar'}</b>
       <div class="small">${gift&&!S.ist.gifts.includes(gift[0])?'Gizli hediye: <b>'+esc(gift[1])+'</b> · '+esc(gift[2]):fin?esc(LMINFO[fin][0]):'Yemekler güç verir: simit, balık ekmek, lokum, dondurma, çay, kestane.'}</div>
       ${isHuman(S.ani)?'<div class="small">Araç: Araç düğmesiyle yürü → bisiklet → motor → araba.</div>':''}
@@ -521,6 +570,8 @@ function advScreen(){
 function startAdv(LV){
   const T3=window.THREE,R=rng(LV*7919+13),rr=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)];
   const TYPE=LTYPES[(LV-1)%5],FIN=FINALS[LV],GIFT=GIFTS[LV],HAS=g=>S.ist.gifts.includes(g);
+  const TPL=tplOf(LV),TOD=todOf(LV),SNOW=snowOf(LV);
+  const SKY={ogle:[0x2F7FE0,0xE2F5FF,0xFFF1D6,0.95,0.75],sabah:[0x6FB7F2,0xFFE9D0,0xFFE2B8,0.8,0.7],gunbatimi:[0x3B4C9B,0xFFA26B,0xFF9A5A,0.85,0.55],gece:[0x0B1335,0x2A3A6B,0x9DB2FF,0.35,0.4]}[TOD];
   const wrap=document.createElement('div');
   wrap.style.cssText='position:fixed;inset:0;z-index:20;background:#BFE6FF;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:"Baloo 2",sans-serif;color:#1B2A4A';
   document.body.appendChild(wrap);document.body.style.overflow='hidden';inAdv=true;
@@ -533,10 +584,10 @@ function startAdv(LV){
   const renderer=new T3.WebGLRenderer({antialias:false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));try{renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap}catch(e){}
   renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';wrap.appendChild(renderer.domElement);
-  const scene=new T3.Scene();scene.background=new T3.Color(0xBFE6FF);scene.fog=new T3.Fog(0xD8F0FF,70,190);
+  const scene=new T3.Scene();scene.background=new T3.Color(SKY[1]);scene.fog=new T3.Fog(SKY[1],70,190);
   const cam=new T3.PerspectiveCamera(58,1,0.1,500);
-  scene.add(new T3.HemisphereLight(0xffffff,0x9a9a8a,0.75));
-  const sun=new T3.DirectionalLight(0xFFF1D6,0.95);scene.add(sun);scene.add(sun.target);
+  scene.add(new T3.HemisphereLight(0xffffff,0x9a9a8a,SKY[4]));
+  const sun=new T3.DirectionalLight(SKY[2],SKY[3]);scene.add(sun);scene.add(sun.target);
   try{sun.castShadow=true;sun.shadow.mapSize.width=sun.shadow.mapSize.height=1024;const sc=sun.shadow.camera;sc.left=sc.bottom=-24;sc.right=sc.top=24;sc.near=1;sc.far=100;sun.shadow.bias=-0.0008}catch(e){}
   const TM=T3.MeshToonMaterial||T3.MeshLambertMaterial,M=c=>new TM({color:c}),MB=(c,o)=>new T3.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1});
   const mesh=(geo,mat,x,y,z)=>{const m=new T3.Mesh(geo,typeof mat==='number'?M(mat):mat);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;return m};
@@ -546,65 +597,104 @@ function startAdv(LV){
   const plat=(x,z,w,d,top,c,th)=>{th=th||0.5;const m=add(mesh(BOX(w,th,d),c||0xB07040,x,top-th/2,z));solid(x,z,w,d,top,top-th);return m};
 
   /* gökyüzü, deniz, uzak siluetler */
-  const sky=new T3.Mesh(SPH(400,24,12),new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T3.Color(0x2F7FE0)},bottom:{value:new T3.Color(0xE2F5FF)}},
+  const sky=new T3.Mesh(SPH(400,24,12),new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T3.Color(SKY[0])},bottom:{value:new T3.Color(SKY[1])}},
     vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:'uniform vec3 top;uniform vec3 bottom;varying float h;void main(){gl_FragColor=vec4(mix(bottom,top,pow(max(h,0.0),0.6)),1.0);}'}));scene.add(sky);
-  const water=new T3.Mesh(new T3.CircleGeometry(320,48),new T3.MeshPhongMaterial({color:0x1E8FD6,shininess:90,specular:0xBFE9FF}));water.position.y=-0.8;water.rotation.x=-Math.PI/2;water.receiveShadow=true;scene.add(water);
-  const HB=52;add(mesh(BOX(HB*2,1.2,HB*2),0x737B88,0,-0.6,0));add(mesh(BOX(HB*2+2,1,HB*2+2),0xCBBFA8,0,-0.9,0));
+  const water=new T3.Mesh(new T3.CircleGeometry(320,48),new T3.MeshPhongMaterial({color:TOD==='gece'?0x14407A:0x1E8FD6,shininess:90,specular:0xBFE9FF}));water.position.y=-0.8;water.rotation.x=-Math.PI/2;water.receiveShadow=true;scene.add(water);
+  const HB=52;if(tplOf(LV)==='sahil'){add(mesh(BOX(HB*2,1.2,66),SNOW?0xC8CED8:0x737B88,0,-0.6,-19));add(mesh(BOX(HB*2+2,1,68),0xCBBFA8,0,-0.9,-19))}else{add(mesh(BOX(HB*2,1.2,HB*2),SNOW?0xC8CED8:0x737B88,0,-0.6,0));add(mesh(BOX(HB*2+2,1,HB*2+2),0xCBBFA8,0,-0.9,0))}
   // Galata Kulesi (Haliç’in karşısında) ve Kız Kulesi (Boğaz’da)
   const gal=new T3.Group();gal.add(mesh(CYL(3.2,3.6,22,12),0xD9C7A7,0,11,0));gal.add(mesh(CYL(3.8,3.8,1.2,12),0xB8A07A,0,22.4,0));const gc=mesh(new T3.ConeGeometry(3.8,6,12),0x56667A,0,26,0);gal.add(gc);gal.position.set(-10,0,-150);scene.add(gal);
   for(let i=0;i<14;i++)add(mesh(BOX(rr(6,10),rr(4,12),6),pick([0xF2A07B,0xF7D28B,0xC9A2D8,0x8DC1D9,0xE9826B]),-60+i*9,2,-140-rr(0,10)));
   const kiz=new T3.Group();kiz.add(mesh(CYL(5,5.5,1.5,14),0xC9B899,0,0,0));kiz.add(mesh(BOX(6,3.5,5),0xF2ECE0,0,2.5,0));kiz.add(mesh(CYL(1.3,1.3,6,10),0xF2ECE0,0,6,0));kiz.add(mesh(new T3.ConeGeometry(1.6,2.6,10),0x6B7F96,0,10.2,0));kiz.position.set(150,-0.2,30);scene.add(kiz);
 
-  /* pencereli bina dokuları */
+  /* pencereli bina dokuları (gece ışıklı) */
   const winTex={};const texFor=c=>{if(winTex[c])return winTex[c];const cv=document.createElement('canvas');cv.width=64;cv.height=128;const x=cv.getContext('2d');
-    if(x){x.fillStyle='#'+c.toString(16).padStart(6,'0');x.fillRect(0,0,64,128);for(let r=0;r<5;r++)for(let k=0;k<3;k++){x.fillStyle='rgba(255,255,255,.85)';x.fillRect(6+k*20,8+r*24,12,14);x.fillStyle='rgba(27,42,74,.35)';x.fillRect(8+k*20,10+r*24,8,10)}}
+    if(x){x.fillStyle='#'+c.toString(16).padStart(6,'0');x.fillRect(0,0,64,128);for(let r=0;r<5;r++)for(let k=0;k<3;k++){const lit=TOD==='gece'&&((r*3+k+c)%3!==0);x.fillStyle=lit?'#FFE9A8':'rgba(255,255,255,.85)';x.fillRect(6+k*20,8+r*24,12,14);x.fillStyle=lit?'rgba(255,190,80,.6)':'rgba(27,42,74,.35)';x.fillRect(8+k*20,10+r*24,8,10)}}
     return winTex[c]=new T3.CanvasTexture(cv)};
-  const bldMat=c=>{const side=new TM({color:0xffffff,map:texFor(c)}),topM=M(0xB9B3A8);return [side,side,topM,topM,side,side]};
+  const bldMat=c=>{const side=new TM({color:0xffffff,map:texFor(c)}),topM=M(SNOW?0xF4F7FB:0xB9B3A8);return [side,side,topM,topM,side,side]};
 
-  /* şehir blokları */
-  const LM=TYPE==='final',CEN=[-36,-12,12,36],lots=[],roofs=[],sidewalk=[],parks=[];
-  const steps=(lot,h,tall)=>{const sx=Math.sign(lot.x-lot.bx)||1,fx=lot.x+sx*(lot.w/2+0.75),n=Math.ceil(h/2.1);
-    for(let i=1;i<=n;i++){const y=i*h/n,z=lot.z+(i%2?-1.5:1.5);plat(fx,z,1.5,2.2,y,0xC98A4B,0.35)}};
+  /* şehir: her bölümde değişen sahne şablonu */
+  const LM=TYPE==='final',lots=[],roofs=[],parks=[],carts=[],movers=[],pigeons=[];
+  const snowC=c=>SNOW?0xEEF3F8:c;
+  let CEN=[-36,-12,12,36],BS=18;if(TPL==='carsi'){CEN=[-33,-11,11,33];BS=20}
+  const rowBase=bz=>TPL==='yokus'?(3-CEN.indexOf(bz))*1.6:0;
+  const steps=(lot)=>{const sx=Math.sign(lot.x-lot.bx)||1,fx=lot.x+sx*(lot.w/2+0.75),n=Math.ceil(lot.h/2.1);
+    for(let i=1;i<=n;i++){const y=lot.base+i*lot.h/n,z=lot.z+(i%2?-1.4:1.4);plat(fx,z,1.5,2.2,y,0xC98A4B,0.35)}};
+  const tree=(x,y,z,s)=>{s=s||1;const t=new T3.Group();t.add(mesh(CYL(0.25*s,0.35*s,2.6*s,8),0x7A4A2A,0,1.3*s,0));t.add(mesh(SPH(1.5*s,10,8),snowC(0x3FA34D),0,3.3*s,0));t.add(mesh(SPH(1.1*s,10,8),snowC(0x52B848),0.6*s,4.1*s,0.3*s));t.position.set(x,y,z);scene.add(t)};
+  const HMAX={grid:[6,12],carsi:[3.5,6.5],yokus:[4,9],meydan:[5,10],surlar:[5,9],sahil:[6,13]}[TPL];
+  const PAL={grid:[0xF4E1C1,0xE9826B,0xF2C66D,0x8DC1D9,0xC9A2D8,0xB8D98C,0xF0A37C],carsi:[0xE8C9A0,0xD9A86C,0xC98A4B,0xF2D28B,0xE9B7C9],yokus:[0xF7D28B,0xA7D3C4,0xF2A07B,0xE9B7C9,0xFFF1D6],meydan:[0xF4EEE2,0xE7B9A0,0xC9D6E8,0xF2C66D,0xB8D98C],surlar:[0xE6DCC8,0xD9C7A7,0xF2A07B,0xA7D3C4],sahil:[0xFFFFFF,0x8DC1D9,0xF7D28B,0xA7D3C4,0xF0A37C,0xE9B7C9]}[TPL];
+  // yokuş: teraslı yol katmanları ve aralarda merdivenli sokaklar
+  if(TPL==='yokus'){CEN.forEach(bz=>{const b=rowBase(bz);if(b>0)plat(0,bz,HB*2,BS+0.02,b,snowC(0x7B828E),b)});
+    [-24,0,24].forEach(c=>{const lo=rowBase(c+12),n=4;for(let k=1;k<=n;k++)plat(0,c+3-(k-0.5)*1.5,HB*2,1.5,lo+k*0.4,snowC(0xC9B79A),lo+k*0.4)})}
   for(const bx of CEN)for(const bz of CEN){
-    if(LM&&Math.abs(bx)===12&&Math.abs(bz)===12)continue;
-    plat(bx,bz,18,18,0.25,0xD9D2C5,0.25);
-    for(const ox of [-4.5,4.5])for(const oz of [-4.5,4.5]){
-      const lot={bx,bz,x:bx+ox,z:bz+oz};
-      if(R()<0.2){parks.push(lot);continue}
-      const ah=R()<0.4,w=rr(6,7.4),d=rr(6,7.4),h=ah?rr(5,7):rr(6,12);lot.w=w;lot.d=d;lot.h=h;
-      const col=ah?pick([0xF2A07B,0xF7D28B,0xA7D3C4,0xE9B7C9,0xD9A86C]):pick([0xF4E1C1,0xE9826B,0xF2C66D,0x8DC1D9,0xC9A2D8,0xB8D98C,0xF0A37C]);
-      if(ah){add(mesh(BOX(w,h*0.55,d),col,lot.x,0.25+h*0.275,lot.z));const sx=Math.sign(ox);add(mesh(BOX(w+0.4,h*0.45,d+1.4),col,lot.x,0.25+h*0.775,lot.z));
-        add(mesh(BOX(w+0.6,0.35,d+1.6),0xB5523B,lot.x,h+0.42,lot.z));}
-      else{const b=new T3.Mesh(BOX(w,h,d),bldMat(col));b.position.set(lot.x,0.25+h/2,lot.z);b.castShadow=b.receiveShadow=true;scene.add(b);
-        if(R()<0.6)add(mesh(CYL(0.6,0.6,1,8),0xDDE3EA,lot.x+w/2-1,h+0.75,lot.z-d/2+1));}
-      solid(lot.x,lot.z,w,d,h+0.25,0);lots.push(lot);
-      if(R()<0.45){steps(lot,h+0.25);roofs.push(lot)}
+    if((LM||TPL==='meydan')&&Math.abs(bx)===12&&Math.abs(bz)===12)continue;
+    if(TPL==='sahil'&&bz>0)continue;
+    if(TPL==='surlar'&&bx<0)continue;
+    const B=rowBase(bz);plat(bx,bz,BS,BS,B+0.25,snowC(0xD9D2C5),B+0.25);
+    const offs=TPL==='carsi'?[-6.6,0,6.6]:[-4.5,4.5],fmax=TPL==='carsi'?5.4:7.4,fmin=TPL==='carsi'?4.4:6;
+    for(const ox of offs)for(const oz of offs){
+      const lot={bx,bz,x:bx+ox,z:bz+oz,base:B+0.25};
+      if(TPL!=='carsi'&&R()<0.18){parks.push(lot);continue}
+      if(TPL==='carsi'&&ox===0&&oz===0){parks.push(lot);continue}
+      const ah=TPL!=='carsi'&&R()<0.4,w=rr(fmin,fmax),d=rr(fmin,fmax),h=ah?rr(5,7):rr(HMAX[0],HMAX[1]);lot.w=w;lot.d=d;lot.h=h;
+      const col=ah?pick([0xF2A07B,0xF7D28B,0xA7D3C4,0xE9B7C9,0xD9A86C]):pick(PAL);
+      if(ah){add(mesh(BOX(w,h*0.55,d),col,lot.x,lot.base+h*0.275,lot.z));add(mesh(BOX(w+0.4,h*0.45,d+1.4),col,lot.x,lot.base+h*0.775,lot.z));add(mesh(BOX(w+0.6,0.35,d+1.6),SNOW?0xF4F7FB:0xB5523B,lot.x,lot.base+h+0.17,lot.z))}
+      else{const b=new T3.Mesh(BOX(w,h,d),bldMat(col));b.position.set(lot.x,lot.base+h/2,lot.z);b.castShadow=b.receiveShadow=true;scene.add(b);
+        if(R()<0.5)add(mesh(CYL(0.6,0.6,1,8),0xDDE3EA,lot.x+w/2-1,lot.base+h+0.5,lot.z-d/2+1))}
+      solid(lot.x,lot.z,w,d,lot.base+h,0);lots.push(lot);
+      if(TPL==='carsi'){const sx=ox===0?pick([-1,1]):Math.sign(ox),aw=plat(lot.x+sx*(w/2+0.8),lot.z,1.6,d*0.8,lot.base+2.6,pick([0xE63946,0x2F7FE0,0x2BB673,0xFFC93C,0x7B61FF]),0.15);aw.rotation.z=-sx*0.08}
+      if(R()<(TPL==='carsi'?0.3:0.45)){steps(lot);roofs.push(lot)}
     }
-    for(const cx of [-8,8])for(const cz of [-8,8]){const t=new T3.Group();t.add(mesh(CYL(0.25,0.35,2.6,8),0x7A4A2A,0,1.3,0));t.add(mesh(SPH(1.5,10,8),0x3FA34D,0,3.3,0));t.add(mesh(SPH(1.1,10,8),0x52B848,0.6,4.1,0.3));t.position.set(bx+cx,0.25,bz+cz);scene.add(t)}
-    sidewalk.push([bx-8.2,bz],[bx+8.2,bz],[bx,bz-8.2],[bx,bz+8.2]);
+    if(TPL!=='carsi')for(const cx of [-8,8])for(const cz of [-8,8])tree(bx+cx,B+0.25,bz+cz);
   }
-  // her bölümde en az 3 çatıya merdiven
-  while(roofs.length<4&&lots.length){const l=pick(lots);if(!roofs.includes(l)){steps(l,l.h+0.25);roofs.push(l)}}
-  // parklar: bank, simitçi
-  const carts=[];
-  parks.forEach(p=>{add(mesh(BOX(7,0.1,7),0x6CC35A,p.x,0.3,p.z));add(mesh(BOX(2.4,0.5,0.8),0x8A5A2F,p.x+1.5,0.7,p.z));
-    if(R()<0.5){const c=new T3.Group();c.add(mesh(BOX(1.6,1,1),0xC9302C,0,1,0));c.add(mesh(BOX(1.8,0.12,1.2),0xFFFFFF,0,2.1,0));c.add(mesh(CYL(0.05,0.05,1.1,6),0x555555,0,1.55,0));[-0.6,0.6].forEach(o=>c.add(mesh(CYL(0.3,0.3,0.15,10),0x333333,o,0.3,0.55)));c.position.set(p.x-1.5,0.25,p.z);scene.add(c);carts.push([p.x-1.5,p.z+1.6])}});
+  while(roofs.length<4&&lots.length){const l=pick(lots);if(!roofs.includes(l)){steps(l);roofs.push(l)}}
+  parks.forEach(p=>{add(mesh(BOX(TPL==='carsi'?4:7,0.1,TPL==='carsi'?4:7),snowC(0x6CC35A),p.x,p.base+0.05,p.z));
+    if(TPL==='carsi'){add(mesh(CYL(1.2,1.4,0.8,12),0xC9B79A,p.x,p.base+0.4,p.z));add(mesh(CYL(1,1,0.1,12),MB(0x5FB8F0,0.9),p.x,p.base+0.82,p.z));return}
+    add(mesh(BOX(2.4,0.5,0.8),0x8A5A2F,p.x+1.5,p.base+0.45,p.z));
+    if(R()<0.5){const c=new T3.Group();c.add(mesh(BOX(1.6,1,1),0xC9302C,0,1,0));c.add(mesh(BOX(1.8,0.12,1.2),0xFFFFFF,0,2.1,0));c.add(mesh(CYL(0.05,0.05,1.1,6),0x555555,0,1.55,0));[-0.6,0.6].forEach(o=>c.add(mesh(CYL(0.3,0.3,0.15,10),0x333333,o,0.3,0.55)));c.position.set(p.x-1.5,p.base,p.z);scene.add(c);carts.push([p.x-1.5,p.base,p.z+1.6])}});
+  // çarşı: sokaklar arası fenerler
+  if(TPL==='carsi')for(const L of [-22,0,22])for(let z=-42;z<=42;z+=6)add(mesh(SPH(0.28,8,6),MB(pick([0xFF6B5B,0xFFC93C,0x7B61FF,0x2BB673]),1),L,5.5+Math.sin(z)*0.3,z));
   // sokak lambaları
-  for(const s of [-24,0,24])for(let k=-44;k<=44;k+=22){add(mesh(CYL(0.08,0.1,4,6),0x3B4252,s+3.4,2.2,k));add(mesh(SPH(0.28,8,6),MB(0xFFF4C4,1),s+3.4,4.3,k))}
-  // tramvay rayları ve tramvay (z=0 caddesi)
-  [-0.7,0.7].forEach(o=>add(mesh(BOX(100,0.06,0.15),0x9AA0AA,0,0.03,o)));
-  const tram=new T3.Group();[-2.6,2.6].forEach(o=>{tram.add(mesh(BOX(5,2.4,2.3),0xC9302C,o,1.6,0));tram.add(mesh(BOX(5.05,0.7,2.35),0xF4EEE2,o,2.2,0));tram.add(mesh(BOX(5.1,0.25,2.4),0x8E1F1C,o,2.9,0))});
-  tram.add(mesh(CYL(0.05,0.05,1.4,6),0x333333,0,3.6,0));scene.add(tram);
-  const tramP=solid(0,0,10.4,2.4,3,0,{mov:true});let tramDir=1;
+  const lampC=TOD==='gece'||TOD==='gunbatimi'?0xFFE27A:0xFFF4C4;
+  if(TPL!=='carsi')for(const s of (TPL==='surlar'?[24]:[-24,0,24]))for(let k=-44;k<=44;k+=22){if(TPL==='sahil'&&k>0)continue;const y=TPL==='yokus'?rowBase(CEN.reduce((a,c)=>Math.abs(c-k)<Math.abs(a-k)?c:a)):0;
+    add(mesh(CYL(0.08,0.1,4,6),0x3B4252,s+3.4,y+2.2,k));const lb=add(mesh(SPH(TOD==='gece'?0.45:0.28,8,6),MB(lampC,1),s+3.4,y+4.3,k));if(TOD==='gece')add(mesh(SPH(1.1,8,6),MB(0xFFE27A,0.18),s+3.4,y+4.3,k))}
+  // tramvay (sadece klasik sokak düzeninde)
+  let tram=null,tramP=null,tramDir=1;
+  if(TPL==='grid'&&!LM){[-0.7,0.7].forEach(o=>add(mesh(BOX(100,0.06,0.15),0x9AA0AA,0,0.03,o)));
+    tram=new T3.Group();[-2.6,2.6].forEach(o=>{tram.add(mesh(BOX(5,2.4,2.3),0xC9302C,o,1.6,0));tram.add(mesh(BOX(5.05,0.7,2.35),0xF4EEE2,o,2.2,0));tram.add(mesh(BOX(5.1,0.25,2.4),0x8E1F1C,o,2.9,0))});
+    tram.add(mesh(CYL(0.05,0.05,1.4,6),0x333333,0,3.6,0));scene.add(tram);tramP=solid(0,0,10.4,2.4,3,0,{mov:true});movers.push({g:tram,p:[tramP],ax:'x',min:-40,max:40,v:4,dir:1})}
+  // sahil: kordon, iskeleler, balıkçı tekneleri ve hareketli vapur
+  if(TPL==='sahil'){plat(0,8,HB*2,12,0.25,snowC(0xD9D2C5),0.25);add(mesh(BOX(HB*2,0.6,0.4),0x8E99A8,0,0.55,13.8));
+    for(let x=-44;x<=44;x+=11){add(mesh(BOX(2.2,0.5,0.7),0x8A5A2F,x,0.5,11));tree(x+5,0.25,4,0.8)}
+    [-30,0,30].forEach(x=>{plat(x,24,4,20,0.6,0xA0703F,1.4);for(let z=16;z<=33;z+=4)[-1.9,1.9].forEach(o=>add(mesh(CYL(0.15,0.15,1.6,6),0x5A3E26,x+o,-0.2,z)))});
+    [[-15,30],[15,28]].forEach(([x,z])=>{const b=new T3.Group();b.add(mesh(BOX(2.6,0.9,5),pick([0x2F7FE0,0xE63946,0x2BB673]),0,0.45,0));b.add(mesh(BOX(1.4,1,1.4),0xFFFFFF,0,1.4,-0.6));b.position.set(x,-0.3,z);scene.add(b);solid(x,z,2.6,5,0.6,-1.5)});
+    const vap=new T3.Group();vap.add(mesh(BOX(12,1.6,5),0xFFFFFF,0,0.3,0));vap.add(mesh(BOX(12.1,0.5,5.1),0x2F5FA8,0,-0.35,0));vap.add(mesh(BOX(7,1.6,3.6),0xF4EEE2,0,1.9,0));vap.add(mesh(BOX(7.1,0.3,3.7),0xC9302C,0,2.75,0));vap.add(mesh(CYL(0.45,0.5,1.6,10),0xC9302C,1.5,3.6,0));vap.add(mesh(CYL(0.47,0.47,0.4,10),0x1B2A4A,1.5,4.3,0));
+    vap.position.set(-30,0,42);scene.add(vap);const h1=solid(-30,42,12,5,1.1,-1.5,{mov:true}),h2=solid(-30,42,7,3.6,2.9,1.1,{mov:true});movers.push({g:vap,p:[h1,h2],ax:'x',min:-34,max:34,v:3,dir:1})}
+  // meydan: fıskiyeli havuz, pazar tezgâhları, güvercinler
+  if(TPL==='meydan'){add(mesh(BOX(42,0.25,42),snowC(0xD8CBB4),0,0.125,0));solid(0,0,42,42,0.25,0);
+    add(mesh(CYL(3.2,3.4,1,20),0xE6DCC8,0,0.75,0));add(mesh(CYL(2.8,2.8,0.1,20),MB(0x5FB8F0,0.9),0,1.22,0));add(mesh(CYL(0.4,0.5,2.6,10),0xE6DCC8,0,2.3,0));solid(0,0,6,6,1.25,0);
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2+0.3,x=Math.cos(a)*13,z=Math.sin(a)*13;add(mesh(BOX(3,2,2),0x8A5A2F,x,1.25,z));solid(x,z,3,2,2.25,0);plat(x,z,3.6,2.6,2.9,pick([0xE63946,0xFFC93C,0x2BB673,0x2F7FE0]),0.25)}
+    for(let i=0;i<14;i++){const g=new T3.Group();g.add(mesh(SPH(0.22,8,6),0x9AA5B8,0,0,0));g.add(mesh(SPH(0.12,8,6),0x6B7F96,0,0.15,0.18));const a=R()*6.28,r=6+R()*8;g.position.set(Math.cos(a)*r,0.45,Math.sin(a)*r);scene.add(g);pigeons.push({g,fly:0})}}
+  // surlar: kara surları, kuleler ve çimenlik
+  if(TPL==='surlar'){add(mesh(BOX(54,0.15,104),snowC(0x6CC35A),-26,0.075,0));
+    add(mesh(BOX(3,7,92),0xD9CBB0,-14,3.5,0));solid(-14,0,3,92,7,0);for(let z=-44;z<=44;z+=4)add(mesh(BOX(3.2,0.8,1.6),0xC9B79A,-14,7.4,z));
+    [-36,-18,0,18,36].forEach(z=>{add(mesh(BOX(6,10,6),0xCBB89A,-14,5,z));solid(-14,z,6,6,10,0);for(const [a,b] of [[-2.4,-2.4],[2.4,-2.4],[-2.4,2.4],[2.4,2.4]])add(mesh(BOX(1.2,1,1.2),0xC9B79A,-14+a,10.5,z+b))});
+    [-27,9,27].forEach(z=>{for(let i=1;i<=4;i++)plat(-11.5+i*0.0+1.2,z+(i-2.5)*2.2,2,2,i*7/4,0xC9B79A,0.35)});
+    [-31.8,-13.8,4.2].forEach(z=>plat(-14,z,2,2,8.5,0xC9B79A,0.35));[-36,-18,0,18,36].forEach(z=>roofs.push({x:-14,z,w:6,d:6,h:10,base:0,bx:-13}));
+    for(let i=0;i<14;i++)tree(rr(-48,-20),0.15,rr(-46,46),rr(0.8,1.3))}
   // arabalar
   const cars=[];const carCol=[0xFFC21A,0xFFC21A,0xFFC21A,0x2F7FE0,0xE9EEF5,0x2BB673,0x7B61FF];
-  for(let i=0;i<12;i++){const alongX=true,line=pick([-24,24,-48.5,48.5]),pos=pick([rr(-44,-28),rr(-20,-5),rr(5,20),rr(28,44)]),lane=pick([-1.4,1.4]);
-    const x=alongX?pos:line+lane,z=alongX?line+lane:pos;if(Math.abs(x)<4&&Math.abs(z)<4)continue;
+  const carLines=TPL==='sahil'?[-24,-48.5]:TPL==='carsi'||TPL==='yokus'?[]:[-24,24,-48.5,48.5];
+  if(carLines.length)for(let i=0;i<12;i++){const line=pick(carLines),pos=TPL==='surlar'?rr(6,44):pick([rr(-44,-28),rr(-20,-5),rr(5,20),rr(28,44)]),lane=pick([-1.4,1.4]);
+    const x=pos,z=line+lane;if((LM||TPL==='meydan')&&Math.abs(x)<21&&Math.abs(z)<21)continue;
     const g=new T3.Group(),c=pick(carCol);g.add(mesh(BOX(1.8,0.9,3.6),c,0,0.75,0));g.add(mesh(BOX(1.55,0.7,1.9),0x9FD3F2,0,1.5,-0.2));
     if(c===0xFFC21A)g.add(mesh(BOX(0.6,0.25,0.3),0x1B2A4A,0,1.97,-0.2));
     [[-0.9,1.1],[0.9,1.1],[-0.9,-1.1],[0.9,-1.1]].forEach(([wx,wz])=>{const w=mesh(CYL(0.38,0.38,0.3,12),0x222222,wx,0.38,wz);w.rotation.z=Math.PI/2;g.add(w)});
-    g.position.set(x,0,z);g.rotation.y=alongX?Math.PI/2:0;scene.add(g);solid(x,z,alongX?3.6:1.8,alongX?1.8:3.6,1.85,0);cars.push(g)}
+    g.position.set(x,0,z);g.rotation.y=Math.PI/2;scene.add(g);solid(x,z,3.6,1.8,1.85,0);cars.push(g)}
+  // kar yağışı ve gece yıldızları
+  let flakes=null;const fl=[];
+  if(SNOW){try{flakes=new T3.InstancedMesh(SPH(0.09,4,3),MB(0xffffff,0.9),350);for(let i=0;i<350;i++)fl.push([rr(-40,40),rr(0,30),rr(-40,40)]);scene.add(flakes)}catch(e){flakes=null}}
+  if(TOD==='gece'){try{const st=new T3.InstancedMesh(SPH(0.6,4,3),MB(0xffffff,1),160),d=new T3.Object3D();for(let i=0;i<160;i++){const a=R()*6.28,e=0.25+R()*1.1;d.position.set(Math.cos(a)*Math.cos(e)*300,Math.sin(e)*300,Math.sin(a)*Math.cos(e)*300);d.updateMatrix();st.setMatrixAt(i,d.matrix)}st.instanceMatrix.needsUpdate=true;scene.add(st)}catch(e){}}
 
   /* tarihi yer (final bölümleri) */
   const lmTops=[];
@@ -632,27 +722,43 @@ function startAdv(LV){
   if(LM)landmark(FIN);
 
   /* gizli mor basamaklar (Kedi Gölgesi) */
-  if(HAS('golge'))roofs.slice(0,3).forEach(l=>{for(let i=1;i<=3;i++){const m=add(mesh(BOX(1.8,0.3,1.8),MB(0xB9A6FF,0.75),l.x-(l.w/2+1.6)*Math.sign(l.x-l.bx||1),i*(l.h+0.25)/3.2,l.z+i*1.6-3));solid(m.position.x,m.position.z,1.8,1.8,m.position.y+0.15)}});
+  if(HAS('golge'))roofs.slice(0,3).forEach(l=>{for(let i=1;i<=3;i++){const m=add(mesh(BOX(1.8,0.3,1.8),MB(0xB9A6FF,0.75),l.x-(l.w/2+1.6)*Math.sign(l.x-l.bx||1),i*((l.base+l.h))/3.2,l.z+i*1.6-3));solid(m.position.x,m.position.z,1.8,1.8,m.position.y+0.15)}});
 
   /* martılar ve bulutlar */
   const gulls=[];for(let i=0;i<6;i++){const g=new T3.Group();g.add(mesh(SPH(0.4,8,6),0xffffff,0,0,0));const w1=mesh(BOX(1.4,0.08,0.4),0xEDEFF2,0.8,0,0),w2=mesh(BOX(1.4,0.08,0.4),0xEDEFF2,-0.8,0,0);g.add(w1);g.add(w2);g.userData={w1,w2,a:i,r:18+i*4,h:18+i*2};scene.add(g);gulls.push(g)}
   const clouds=[];for(let i=0;i<9;i++){const g=new T3.Group();for(let k=0;k<4;k++)g.add(mesh(SPH(2.4+k%2,8,6),0xffffff,k*2.8-4,Math.sin(k)*0.8,0));const a=i/9*Math.PI*2;g.position.set(Math.cos(a)*90,36+(i%3)*5,Math.sin(a)*90);scene.add(g);clouds.push(g)}
 
   /* karakter modelleri */
-  function makeAnimal(id,stage){
+  function addAcc(g,id,L,an){
+    const ey=an?1.82:1.98,ez=an?1.06:0.4,ex=an?0.21:0.14,ty=an?2.32:2.36,tz=an?0.45:0;
+    const gc={yuvarlak:0x1B2A4A,yildiz:0xFFC93C,kalp:0xFF6B8A}[L.glasses];
+    if(gc)[-1,1].forEach(s=>g.add(mesh(new T3.TorusGeometry(an?0.13:0.1,0.028,6,14),gc,ex*s,ey,ez)));
+    if(L.glasses==='gunes')g.add(mesh(BOX(an?0.62:0.5,0.14,0.06),0x1B2A4A,0,ey,ez));
+    if(L.hat==='kep'){g.add(mesh(new T3.SphereGeometry(0.42,12,8,0,Math.PI*2,0,Math.PI/2),0x2F7FE0,0,ty-0.12,tz));g.add(mesh(BOX(0.5,0.05,0.4),0x1E5FB0,0,ty-0.1,tz+0.4))}
+    if(L.hat==='fes'){g.add(mesh(CYL(0.22,0.28,0.4,12),0xC8102E,0,ty+0.1,tz));g.add(mesh(SPH(0.06,6,5),0x1B2A4A,0.2,ty,tz+0.1))}
+    if(L.hat==='cicek'){const t=mesh(new T3.TorusGeometry(0.36,0.07,6,16),0x2BB673,0,ty-0.05,tz);t.rotation.x=Math.PI/2;g.add(t);[0,1.57,3.14,4.71].forEach((a,i)=>g.add(mesh(SPH(0.1,8,6),[0xFF8FB1,0xFFC93C,0xC9B8FF,0xFF6B5B][i],Math.cos(a)*0.36,ty,tz+Math.sin(a)*0.36)))}
+    if(L.hat==='sihirbaz'){g.add(mesh(CYL(0.6,0.6,0.05,16),0x3A2A9A,0,ty-0.05,tz));g.add(mesh(new T3.ConeGeometry(0.4,1,12),0x5B3FE0,0,ty+0.45,tz))}
+    if(L.hat==='tac')g.add(mesh(CYL(0.32,0.28,0.28,8),0xFFC93C,0,ty+0.08,tz));
+    const cp=CAPES.find(c=>c[0]===L.cape);
+    if(cp&&cp[0]!=='yok'){const cz=an?-0.75:-0.42,w=an?1:0.9;
+      if(cp[0]==='gokkusagi')[0xFF6B5B,0xFFC93C,0x2BB673,0x2F7FE0,0x7B61FF].forEach((c,i)=>{const m=mesh(BOX(w/5,1.15,0.05),c,-w/2+w/10+i*w/5,1.05,cz);m.rotation.x=0.2;g.add(m)});
+      else{const m=mesh(BOX(w,1.15,0.05),parseInt(cp[4].slice(1),16),0,1.05,cz);m.rotation.x=0.2;g.add(m)}}
+  }
+  function makeAnimal(id,stage,dress0){
     const g=new T3.Group();const legs=[];
-    if(isHuman(id)){const L=S.look,skin=0xF5C9A4,hair=id==='girl'?0x6B3A1E:0x3B2416,oc=parseInt(OCOLORS[L.color||0].slice(1),16),dress=L.outfit==='elbise';
+    if(isHuman(id)){const L=dress0?lookOf(id):defLook(id),skin=0xF5C9A4,hair=parseInt(HAIRC[L.hc||0][0].slice(1),16),oc=parseInt(OCOLORS[L.color||0].slice(1),16),dress=L.outfit==='elbise';
       [-0.18,0.18].forEach(x=>{const l=mesh(CYL(0.13,0.13,0.75,8),dress?skin:(L.outfit==='esofman'?oc:0x2E4A7A),x,0.38,0);g.add(l);legs.push(l)});
       g.add(dress?mesh(new T3.ConeGeometry(0.62,1.05,12),oc,0,1.05,0):mesh(CYL(0.36,0.4,0.85,12),oc,0,1.15,0));
       [-1,1].forEach(s=>{const a=mesh(CYL(0.09,0.09,0.7,8),L.outfit==='super'||L.outfit==='esofman'?oc:skin,0.5*s,1.15,0);a.rotation.z=0.25*s;g.add(a);legs.push(a)});
       if(L.outfit==='super'){const e=mesh(CYL(0.15,0.15,0.05,10),0xFFC93C,0,1.3,0.38);e.rotation.x=Math.PI/2;g.add(e)}
       g.add(mesh(CYL(0.1,0.1,0.18,8),skin,0,1.62,0));g.add(mesh(SPH(0.4,14,10),skin,0,1.95,0));
-      const hr=mesh(SPH(0.43,14,10),hair,0,2.05,-0.05);hr.scale.set(1,0.75,1);g.add(hr);
-      if(id==='girl'){[-1,1].forEach(s=>g.add(mesh(SPH(0.15,8,6),hair,0.44*s,1.9,-0.05)));g.add(mesh(SPH(0.4,10,8),hair,0,1.75,-0.22))}
+      if(L.hair==='kivircik'){[[0,2.25,0],[0.28,2.15,0.05],[-0.28,2.15,0.05],[0.32,1.95,-0.15],[-0.32,1.95,-0.15],[0,2.1,-0.3],[0.18,2.25,-0.2],[-0.18,2.25,-0.2]].forEach(([x,y,z])=>g.add(mesh(SPH(0.17,8,6),hair,x,y,z)))}
+      else{const hr=mesh(SPH(0.43,14,10),hair,0,2.05,-0.05);hr.scale.set(1,0.75,1);g.add(hr)}
+      if(L.hair==='uzun'){const b=mesh(SPH(0.42,10,8),hair,0,1.7,-0.22);b.scale.set(1,1.5,0.7);g.add(b)}
+      if(L.hair==='orgu')[-1,1].forEach(s=>g.add(mesh(SPH(0.15,8,6),hair,0.44*s,1.9,-0.05)));
+      if(L.hair==='atkuyrugu'){g.add(mesh(SPH(0.16,8,6),hair,0,2.05,-0.45));const t=mesh(CYL(0.1,0.05,0.6,6),hair,0,1.75,-0.52);t.rotation.x=0.3;g.add(t)}
       [-1,1].forEach(s=>g.add(mesh(SPH(0.06,8,6),0x1B2A4A,0.14*s,1.98,0.37)));
-      if(L.glasses==='yuvarlak'||L.glasses==='yildiz'||L.glasses==='kalp')[-1,1].forEach(s=>g.add(mesh(new T3.TorusGeometry(0.1,0.025,6,14),L.glasses==='yuvarlak'?0x1B2A4A:L.glasses==='yildiz'?0xFFC93C:0xFF6B8A,0.14*s,1.98,0.39)));
-      if(L.glasses==='gunes')g.add(mesh(BOX(0.5,0.13,0.06),0x1B2A4A,0,1.98,0.39));
-      const cp=CAPES.find(c=>c[0]===L.cape);if(cp&&cp[3]){const m=mesh(BOX(0.9,1.2,0.05),parseInt(cp[3].slice(1),16),0,1.05,-0.42);m.rotation.x=0.18;g.add(m)}
+      if(dress0)addAcc(g,id,L,0);
       g.userData.legs=legs;g.userData.human=true;return g}
     const P={cat:[0xffffff,0xFFB3C1,'ear'],cat2:[0xF2A65A,0xFFB3C1,'ear'],cat3:[0x9AA5B8,0xFFB3C1,'ear'],cat4:[0x2B2B36,0xFFB3C1,'ear'],fox:[0xFF8A3D,0xFFF4EA,'ear'],panda:[0xffffff,0x1B2A4A,'round'],rabbit:[0xC9B8FF,0xFFB3C1,'long'],lion:[0xFFC93C,0xE58E1A,'mane'],penguin:[0x2B4C7E,0xffffff,'none']}[id]||[0xffffff,0xFFB3C1,'ear'];
     const body=mesh(SPH(0.7,12,10),P[0],0,0.85,0);body.scale.set(1,0.9,1.15);g.add(body);
@@ -668,11 +774,13 @@ function startAdv(LV){
     [[-0.35,0.4],[0.35,0.4],[-0.35,-0.4],[0.35,-0.4]].forEach(([x,z])=>{const l=mesh(CYL(0.14,0.14,0.55,6),P[0],x,0.27,z);g.add(l);legs.push(l)});
     if(['cat','cat2','cat3','cat4','fox','lion'].includes(id)){const t=mesh(CYL(0.09,0.12,1,6),P[0],0,1.15,-0.95);t.rotation.x=-0.7;g.add(t)}
     if(stage>=2){const sc=mesh(new T3.TorusGeometry(0.42,0.11,6,14),stage>=5?0xFFC93C:0x2BB673,0,1.25,0.4);sc.rotation.x=Math.PI/2;g.add(sc)}
-    if(stage>=3){const cp=mesh(BOX(1,1.1,0.06),{3:0xFF6B5B,4:0x7B61FF,5:0xE63946}[stage],0,1.05,-0.75);cp.rotation.x=0.2;g.add(cp)}
-    if(stage>=4)g.add(mesh(CYL(0.32,0.28,0.28,8),0xFFC93C,0,2.42,0.45));
+    const AL=dress0?lookOf(id):defLook(id);
+    if(stage>=3&&AL.cape==='yok'){const cp=mesh(BOX(1,1.1,0.06),{3:0xFF6B5B,4:0x7B61FF,5:0xE63946}[stage],0,1.05,-0.75);cp.rotation.x=0.2;g.add(cp)}
+    if(stage>=4&&AL.hat==='yok')g.add(mesh(CYL(0.32,0.28,0.28,8),0xFFC93C,0,2.42,0.45));
+    if(dress0)addAcc(g,id,AL,1);
     g.userData.legs=legs;return g;
   }
-  const heroModel=makeAnimal(S.ani,stageOf(S.lv)),hero=new T3.Group();hero.add(heroModel);scene.add(hero);
+  const heroModel=makeAnimal(S.ani,stageOf(S.lv),true),hero=new T3.Group();hero.add(heroModel);scene.add(hero);
   const shadow=new T3.Mesh(new T3.CircleGeometry(0.75,16),MB(0x1B2A4A,0.3));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
   /* araçlar */
   const vehG={};const wheel=(r,x,y,z)=>{const w=mesh(new T3.TorusGeometry(r,r*0.22,8,16),0x222222,x,y,z);w.rotation.y=Math.PI/2;return w};
@@ -680,14 +788,24 @@ function startAdv(LV){
   vehG.motor=new T3.Group();vehG.motor.add(wheel(0.42,0,0.42,0.75));vehG.motor.add(wheel(0.42,0,0.42,-0.75));vehG.motor.add(mesh(BOX(0.45,0.45,1.4),0xE63946,0,0.75,0));vehG.motor.add(mesh(BOX(0.7,0.06,0.06),0x333333,0,1.2,0.65));
   vehG.araba=new T3.Group();vehG.araba.add(mesh(BOX(1.8,0.8,3.2),0xFFC21A,0,0.7,0));vehG.araba.add(mesh(BOX(1.6,0.35,1.6),0x9FD3F2,0,1.28,-0.1));
   [[-0.9,1],[0.9,1],[-0.9,-1],[0.9,-1]].forEach(([x,z])=>{const w=mesh(CYL(0.36,0.36,0.3,12),0x222222,x,0.36,z);w.rotation.z=Math.PI/2;vehG.araba.add(w)});
+  const hum=isHuman(S.ani),fx=hum?0.18:0.35;
+  vehG.paten=new T3.Group();[-1,1].forEach(s=>{vehG.paten.add(mesh(BOX(0.26,0.12,hum?0.55:1.3),0xFFFFFF,fx*s,0.1,0));[0xFF6B5B,0xFFC93C,0x2BB673,0x7B61FF].forEach((c,i)=>vehG.paten.add(mesh(SPH(0.07,6,5),c,fx*s,0.03,(hum?-0.21:-0.5)+i*(hum?0.14:0.33))))});
+  vehG.kaykay=new T3.Group();vehG.kaykay.add(mesh(BOX(0.75,0.08,1.7),0xFF6B8A,0,0.2,0));[[-0.25,0.6],[0.25,0.6],[-0.25,-0.6],[0.25,-0.6]].forEach(([x,z])=>vehG.kaykay.add(mesh(SPH(0.1,6,5),0xFFC93C,x,0.08,z)));
   Object.values(vehG).forEach(v=>{v.visible=false;hero.add(v)});
-  let veh=isHuman(S.ani)?(S.veh||'yaya'):'yaya';
+  const AV=vehAvail(S.ani);let veh=AV.includes(S.veh)?S.veh:'yaya';
   const setVeh=v=>{veh=v;S.veh=v;save();Object.keys(vehG).forEach(k=>vehG[k].visible=k===v);
-    heroModel.position.y=v==='bisiklet'?0.5:v==='motor'?0.55:v==='araba'?0.35:0;const s=v==='araba'?0.7:1;heroModel.userData.base=s};
+    heroModel.position.y={bisiklet:0.5,motor:0.55,araba:0.35,paten:0.16,kaykay:0.26}[v]||0;const s=v==='araba'?0.7:1;heroModel.userData.base=s};
   heroModel.userData.base=1;setVeh(veh);
 
   /* toplanabilirler */
-  const spotStreet=()=>{const L=pick(LM?[-24,24]:[-24,0,24]),seg=pick([[-44,-28],[-20,-5],[5,20],[28,44]]);return [L+pick([-1.8,1.8]),0,rr(seg[0],seg[1])]};
+  const spotStreet=()=>{
+    if(TPL==='sahil'&&R()<0.6)return [rr(-44,44),0.25,rr(5,12)];
+    if(TPL==='meydan'&&R()<0.5){const a=R()*6.28,r=rr(16,19);return [Math.cos(a)*r,0.25,Math.sin(a)*r]}
+    if(TPL==='surlar'&&R()<0.6)return [rr(-46,-20),0.15,rr(-44,44)];
+    const xs=TPL==='carsi'?[-22,0,22]:TPL==='surlar'?[24]:LM||TPL==='meydan'?[-24,24]:[-24,0,24];
+    const segs=TPL==='sahil'?[[-44,-28],[-20,-5]]:TPL==='carsi'?[[-42,-24],[-20,-2],[2,20],[24,42]]:[[-44,-28],[-20,-5],[5,20],[28,44]];
+    const L=pick(xs),sg=pick(segs),z=rr(sg[0],sg[1]),y=TPL==='yokus'?rowBase(CEN.reduce((a,c)=>Math.abs(c-z)<Math.abs(a-z)?c:a)):0;
+    return [L+(TPL==='carsi'?0:pick([-1.8,1.8])),y,z]};
   const parts=[];
   const sparkle=(x,y,z,c)=>{for(let i=0;i<7;i++){const m=mesh(BOX(0.18,0.18,0.18),c||0xFFE27A,x,y,z);scene.add(m);const a=Math.random()*Math.PI*2;parts.push({m,vx:Math.cos(a)*3,vy:3+Math.random()*3,vz:Math.sin(a)*3,t:0.6})}};
   const dust=(x,y,z)=>{for(let i=0;i<8;i++){const m=new T3.Mesh(SPH(0.22,6,5),MB(0xffffff,0.8));m.position.set(x,y+0.15,z);scene.add(m);const a=i/8*Math.PI*2;parts.push({m,vx:Math.cos(a)*3.2,vy:0.8,vz:Math.sin(a)*3.2,t:0.45})}};
@@ -695,9 +813,9 @@ function startAdv(LV){
   const coins=[];const coin=(x,y,z)=>{const g=new T3.Group();const b=new T3.Mesh(fishGeo,fishMat);b.scale.set(1.3,0.8,0.45);g.add(b);const t=new T3.Mesh(new T3.ConeGeometry(0.3,0.45,4),fishMat);t.rotation.z=Math.PI/2;t.position.x=-0.65;g.add(t);g.position.set(x,y+0.9,z);scene.add(g);coins.push(g)};
   const nC=TYPE==='kosu'?70:42;
   for(let i=0;i<nC;i++){const r=R();
-    if(r<0.35&&roofs.length){const l=pick(roofs);coin(l.x+rr(-2,2),l.h+0.25,l.z+rr(-2,2))}
+    if(r<0.35&&roofs.length){const l=pick(roofs);coin(l.x+rr(-2,2),(l.base+l.h),l.z+rr(-2,2))}
     else if(r<0.45&&LM&&lmTops.length){const t=pick(lmTops);coin(t[0]+rr(-2,2),t[1],t[2]+rr(-2,2))}
-    else{const p=spotStreet();coin(p[0]+rr(-0.6,0.6),0,p[2])}}
+    else{const p=spotStreet();coin(p[0]+rr(-0.6,0.6),p[1],p[2])}}
   const FOODS=[['simit','Simit','Hız',0xC9822F],['balik','Balık ekmek','Süper zıplama',0xE8B56A],['lokum','Lokum','Mıknatıs',0xFF8FB1],['dondurma','Maraş dondurması','Süzülme',0xFFF7EC],['cay','Çay','Üçlü zıplama',0xC2410C],['kestane','Kestane','Kalkan',0x8A4B2A]];
   const foods=[];const food=(kind,x,y,z)=>{const f=FOODS.find(a=>a[0]===kind),g=new T3.Group();
     if(kind==='simit'){const t=mesh(new T3.TorusGeometry(0.42,0.16,8,16),f[3],0,0,0);g.add(t)}
@@ -708,8 +826,8 @@ function startAdv(LV){
     else g.add(mesh(SPH(0.32,10,8),f[3],0,0,0));
     const ring=new T3.Mesh(new T3.TorusGeometry(0.7,0.05,6,24),MB(0xFFFFFF,0.6));ring.rotation.x=Math.PI/2;ring.position.y=-0.5;g.add(ring);
     g.position.set(x,y+1.1,z);scene.add(g);foods.push({g,kind,f})};
-  for(let i=0;i<5;i++){const k=FOODS[(LV+i)%6][0];if(i<2&&roofs.length){const l=pick(roofs);food(k,l.x,l.h+0.25,l.z)}else{const p=spotStreet();food(k,p[0],0,p[2])}}
-  carts.forEach(c=>food('simit',c[0],0.25,c[1]));
+  for(let i=0;i<5;i++){const k=FOODS[(LV+i)%6][0];if(i<2&&roofs.length){const l=pick(roofs);food(k,l.x,(l.base+l.h),l.z)}else{const p=spotStreet();food(k,p[0],p[1],p[2])}}
+  carts.forEach(c=>food('simit',c[0],c[1],c[2]));
 
   /* kafesler ve sandık */
   const cages=[];const level=LV<=8?0:LV<=17?1:2;
@@ -720,16 +838,16 @@ function startAdv(LV){
     c.bars.add(mesh(CYL(1.5,1.5,0.2,12),0x5A6478,0,2.7,0));c.bars.add(mesh(BOX(0.7,0.6,0.2),0xFFC93C,0,1.1,1.35));c.bars.position.set(x,y,z);scene.add(c.bars);
     c.beam=new T3.Mesh(CYL(0.7,1.4,40,14),new T3.MeshBasicMaterial({color:0xFFE27A,transparent:true,opacity:0.22,depthWrite:false,side:T3.DoubleSide}));c.beam.position.set(x,y+20,z);scene.add(c.beam);
     cages.push(c)};
-  const spotRoof=i=>{const l=roofs[i%roofs.length];return [l.x,l.h+0.25,l.z]};
-  if(TYPE==='kurtarma')for(let i=0;i<3;i++){const p=i<2||!parks.length?spotStreet():[parks[0].x,0.35,parks[0].z];mkCage(p[0],p[1],p[2],i)}
+  const spotRoof=i=>{const l=roofs[i%roofs.length];return [l.x,(l.base+l.h),l.z]};
+  if(TYPE==='kurtarma')for(let i=0;i<3;i++){const p=i<2||!parks.length?spotStreet():[parks[0].x,parks[0].base+0.1,parks[0].z];mkCage(p[0],p[1],p[2],i)}
   if(TYPE==='cati')for(let i=0;i<3;i++){const p=spotRoof(i);mkCage(p[0],p[1],p[2],i)}
   if(TYPE==='hediye'){const p=spotStreet();mkCage(p[0],p[1],p[2],0)}
   if(TYPE==='final')lmTops.forEach((t,i)=>mkCage(t[0],t[1],t[2],i));
   let chest=null;
   if(TYPE==='hediye'){const l=roofs.slice().sort((a,b)=>b.h-a.h)[0],rd=RIDDLES[LV%RIDDLES.length];
     const g=new T3.Group();g.add(mesh(BOX(1.4,0.9,1),0x8A4B2A,0,0.45,0));g.add(mesh(BOX(1.5,0.25,1.1),0xFFC93C,0,0.95,0));const nz=mesh(CYL(0.25,0.25,0.06,14),0x2F7FE0,0,0.5,0.52);nz.rotation.x=Math.PI/2;g.add(nz);g.add(mesh(CYL(0.12,0.12,0.07,12),0xffffff,0,0.5,0.54));
-    g.position.set(l.x+1.5,l.h+0.25,l.z);scene.add(g);
-    chest={g,x:l.x+1.5,y:l.h+0.25,z:l.z,name:'Nazar sandığı',w:rd[3],q:rd[0],tr:rd[1],keys:rd[2],open:false,gift:GIFT&&!HAS(GIFT[0])?GIFT:null};
+    g.position.set(l.x+1.5,(l.base+l.h),l.z);scene.add(g);
+    chest={g,x:l.x+1.5,y:(l.base+l.h),z:l.z,name:'Nazar sandığı',w:rd[3],q:rd[0],tr:rd[1],keys:rd[2],open:false,gift:GIFT&&!HAS(GIFT[0])?GIFT:null};
     if(HAS('duduk')){chest.beam=new T3.Mesh(CYL(0.6,1.2,40,14),new T3.MeshBasicMaterial({color:0x7B61FF,transparent:true,opacity:0.22,depthWrite:false,side:T3.DoubleSide}));chest.beam.position.set(chest.x,chest.y+20,chest.z);scene.add(chest.beam)}}
 
   /* arayüz */
@@ -744,26 +862,26 @@ function startAdv(LV){
     <div id="cmp" style="position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:#fff;font-weight:800;font-size:13px"><svg id="arw" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))"><path d="M20 3 L33 31 L20 24 L7 31Z" fill="#FFCF3A" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><span id="cmpT" style="background:rgba(27,42,74,.74);border-radius:10px;padding:0 8px"></span></div>
     <div id="tmr" style="position:absolute;left:50%;top:78px;transform:translateX(-50%);${chip};font-size:20px;display:none"></div>
     <button id="hX" aria-label="Çık" style="pointer-events:auto;position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));border:0;${chip};min-height:44px;padding:0 16px;font-family:inherit">II Çık</button>
-    <div id="title" style="position:absolute;left:0;right:0;top:30%;text-align:center;color:#fff;text-shadow:0 4px 0 rgba(27,42,74,.5);transition:opacity .6s"><div style="font-size:18px;font-weight:800;letter-spacing:3px">FATİH · BÖLÜM ${LV}</div><div style="font-size:44px;font-weight:800;line-height:1">${esc(FIN?LMNAME[FIN]:LTNAME[TYPE])}</div></div>
+    <div id="title" style="position:absolute;left:0;right:0;top:30%;text-align:center;color:#fff;text-shadow:0 4px 0 rgba(27,42,74,.5);transition:opacity .6s"><div style="font-size:18px;font-weight:800;letter-spacing:3px">FATİH · BÖLÜM ${LV}</div><div style="font-size:44px;font-weight:800;line-height:1">${esc(FIN?LMNAME[FIN]:LTNAME[TYPE])}</div><div style="font-size:18px;font-weight:800">${esc(TPLNAME[TPL])} · ${esc(TODNAME[TOD])}${SNOW?' · Karlı':''}</div></div>
     <div id="toast" style="position:absolute;left:50%;top:116px;transform:translateX(-50%);max-width:80%;text-align:center;background:rgba(255,255,255,.95);border-radius:999px;padding:4px 14px;font-weight:800;font-size:15px;display:none"></div>
     <div id="jz" style="pointer-events:auto;position:absolute;left:0;bottom:0;width:46%;height:70%;touch-action:none"><div id="joy" style="position:absolute;left:24px;bottom:24px;width:136px;height:136px;border-radius:50%;background:rgba(255,255,255,.3);border:3px solid rgba(255,255,255,.85);opacity:.75"><div id="knob" style="position:absolute;left:42px;top:42px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #C5D2E3"></div></div></div>
     ${rb('bJ','Zıpla',22,24,104,'#FF6B5B','#C9443A')}${rb('bT','Konuş',138,26,74,'#B9C3D6','#8E9AB0')}
-    ${isHuman(S.ani)?rb('bV','Araç',130,112,64,'#2F7FE0','#1E5FB0'):''}${HAS('marti')?rb('bM','Martı',30,138,64,'#5FA8F0','#2F7FE0'):''}
+    ${vehAvail(S.ani).length>1?rb('bV','Araç',130,112,64,'#2F7FE0','#1E5FB0'):''}${HAS('marti')?rb('bM','Martı',30,138,64,'#5FA8F0','#2F7FE0'):''}
     <div id="hint" style="position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(255,255,255,.95);border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px;display:none;white-space:nowrap">Tutundun! Zıpla ya da ileri it: tırman</div>
     <div id="panel" style="pointer-events:auto;z-index:5;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,94%);max-height:94%;overflow:auto;background:#fff;border-radius:24px;padding:16px;box-sizing:border-box;display:none;box-shadow:0 8px 0 rgba(27,42,74,.25)"></div>`;
   const $=id=>ui.querySelector('#'+id);
   let toastT=0;const toast=(t,s)=>{const e=$('toast');e.textContent=t;e.style.display='block';toastT=s||2.5};
 
   /* durum ve ses */
-  const start=TYPE==='final'?{x:0,y:0.25,z:16}:{x:0,y:0,z:6};
+  const start=TYPE==='final'||TPL==='meydan'?{x:0,y:0.25,z:16}:TPL==='sahil'?{x:0,y:0.25,z:8}:TPL==='yokus'?{x:0,y:1.6,z:12}:TPL==='carsi'?{x:0,y:0,z:10}:{x:0,y:0,z:6};
   const P={x:start.x,y:start.y,z:start.z,vx:0,vz:0,vy:0,g:true,face:Math.PI,coy:0,buf:0,jumps:0,hang:null,grabCD:0,flip:0,sq:1,lastVy:0,on:null},spawn={...start};
-  let yaw=0,safeT=0,running=true,paused=false,raf=0,jumpHeld=false,nCoins=0,nFree=0,falls=0,near=null,martiUsed=false,glideOn=false,timeLeft=TYPE==='kosu'?100:0,ended=false;
-  const PW={simit:0,balik:0,lokum:0,dondurma:0,cay:0};let shield=0;const keys={};let jx=0,jy=0;
-  const groundAt=(x,z,y)=>{let b=Math.abs(x)<HB&&Math.abs(z)<HB?0:-Infinity,on=null;for(const p of PL)if(Math.abs(x-p.x)<=p.w/2+0.3&&Math.abs(z-p.z)<=p.d/2+0.3&&y>=p.top-0.45&&p.top>b){b=p.top;on=p}P.onTmp=on;return b};
+  let yaw=0,safeT=0,running=true,paused=false,raf=0,jumpHeld=false,nCoins=0,nFree=0,falls=0,near=null,martiUsed=false,glideOn=false,timeLeft=TYPE==='kosu'?100+10*(S.upg.sure||0):0,ended=false;
+  const PW={simit:0,balik:0,lokum:0,dondurma:0,cay:0};let shield=S.upg.kal||0;const keys={};let jx=0,jy=0;
+  const groundAt=(x,z,y)=>{let b=Math.abs(x)<HB&&z>-HB&&z<(TPL==='sahil'?14:HB)?0:-Infinity,on=null;for(const p of PL)if(Math.abs(x-p.x)<=p.w/2+0.3&&Math.abs(z-p.z)<=p.d/2+0.3&&y>=p.top-0.45&&p.top>b){b=p.top;on=p}P.onTmp=on;return b};
   let AC=null;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   const sfx=(f1,f2,d,type,vol)=>{if(!AC||paused)return;try{if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||0.07,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}};
   const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-  const vJ=()=>VEH.find(v=>v[0]===veh)[3]*(PW.balik>0?1.45:1);
+  const vJ=()=>VEH.find(v=>v[0]===veh)[3]*(PW.balik>0?1.45:1)*(1+0.08*(S.upg.zip||0));
   function climb(){const h=P.hang;if(!h)return;P.hang=null;P.grabCD=0.35;P.y=h.top+0.05;P.x=h.cx+h.nx*0.7;P.z=h.cz+h.nz*0.7;P.vy=3.5;P.g=false;P.jumps=1;P.sq=1.2;sfx(300,620,0.15,'triangle');$('hint').style.display='none'}
   const doJump=()=>{
     if(P.hang){climb();return true}
@@ -784,7 +902,7 @@ function startAdv(LV){
   const hold=(b,fn,up)=>{if(!b)return;b.addEventListener('pointerdown',e=>{e.preventDefault();press(b,1);fn()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{press(b,0);up&&up()}))};
   hold($('bJ'),jump,()=>{if(jumpHeld)jumpUp()});
   hold($('bT'),()=>{if(near&&!paused)openTalk(near)});
-  hold($('bV'),()=>{if(paused)return;const i=VEH.findIndex(v=>v[0]===veh),n=VEH[(i+1)%VEH.length];setVeh(n[0]);toast(n[1]+(n[0]==='yaya'?'':' · hız ×'+n[2]),1.6);sfx(220,440,0.12,'sawtooth',0.04)});
+  hold($('bV'),()=>{if(paused)return;const i=AV.indexOf(veh),n=VEH.find(v=>v[0]===AV[(i+1)%AV.length]);setVeh(n[0]);toast(n[1]+(n[0]==='yaya'?'':' · hız ×'+n[2]),1.6);sfx(220,440,0.12,'sawtooth',0.04)});
   hold($('bM'),()=>{if(paused||martiUsed)return;martiUsed=true;P.vy=22;P.g=false;P.hang=null;toast('Martı Dostu seni uçuruyor!',2);sfx(800,1400,0.3,'triangle');const b=$('bM');if(b)b.style.opacity=.35});
   let cid=null,cx0=0,camDragT=0;const cv=renderer.domElement;
   cv.addEventListener('pointerdown',e=>{cid=e.pointerId;cx0=gpt(e).x});
@@ -886,8 +1004,9 @@ function startAdv(LV){
     if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.display='none'}
     if(titleT>0){titleT-=dt;if(titleT<=0)$('title').style.opacity=0}
     // tramvay
-    const tdx=tramDir*4*dt;tram.position.x+=tdx;tramP.x=tram.position.x;if(Math.abs(tram.position.x)>40)tramDir*=-1;
-    if(P.on===tramP&&P.g){P.x+=tdx}
+    for(const m of movers){const d=m.dir*m.v*dt;m.g.position.x+=d;m.p.forEach(p=>p.x=m.g.position.x);if(m.g.position.x>m.max||m.g.position.x<m.min)m.dir*=-1;if(P.g&&m.p.includes(P.on))P.x+=d}
+    pigeons.forEach(q=>{if(!q.fly&&Math.hypot(q.g.position.x-P.x,q.g.position.z-P.z)<3)q.fly=1;if(q.fly){q.fly+=dt;q.g.position.y+=dt*6;q.g.position.x+=dt*3;if(q.fly>4)q.g.visible=false}else q.g.rotation.y+=Math.sin(tAll*3+q.g.position.x)*0.02});
+    if(flakes){const d=new T3.Object3D();for(let i=0;i<fl.length;i++){const f=fl[i];f[1]-=dt*3;if(f[1]<0)f[1]=30;d.position.set(P.x+f[0],f[1]+P.y*0.5,P.z+f[2]+Math.sin(tAll+i)*0.5);d.updateMatrix();flakes.setMatrixAt(i,d.matrix)}flakes.instanceMatrix.needsUpdate=true}
     if(!paused){for(const k in PW)if(PW[k]>0){PW[k]=Math.max(0,PW[k]-dt);if(PW[k]===0)hud()}
       if(TYPE==='kosu'&&!ended){timeLeft-=dt;$('tmr').style.display='flex';$('tmr').textContent=Math.ceil(Math.max(0,timeLeft))+' sn · '+nCoins+'/35';if(timeLeft<=0)finish(false)}}
     if(Math.floor(tAll*2)!==Math.floor((tAll-dt)*2))hud();
@@ -899,7 +1018,7 @@ function startAdv(LV){
     P.grabCD=Math.max(0,P.grabCD-dt);P.buf=Math.max(0,P.buf-dt);camDragT=Math.max(0,camDragT-dt);
     if(P.hang){const h=P.hang,dot=mag>0.3?(mx*h.nx+mz*h.nz)/mag:0;if(dot>0.6)climb();else if(dot<-0.6||iy>0.7){P.hang=null;P.grabCD=0.4;$('hint').style.display='none'}}
     if(!P.hang&&!paused){
-      const sp=8*VEH.find(v=>v[0]===veh)[2]*(PW.simit>0?1.5:1),tvx=mag>0.05?mx/Math.hypot(mx,mz)*sp*mag:0,tvz=mag>0.05?mz/Math.hypot(mx,mz)*sp*mag:0,k=Math.min(1,dt*(P.g?(veh==='araba'?6:14):6));
+      const sp=8*VEH.find(v=>v[0]===veh)[2]*(PW.simit>0?1.5:1)*(1+0.1*(S.upg.hiz||0)),tvx=mag>0.05?mx/Math.hypot(mx,mz)*sp*mag:0,tvz=mag>0.05?mz/Math.hypot(mx,mz)*sp*mag:0,k=Math.min(1,dt*(P.g?(veh==='araba'?6:14):6));
       P.vx+=(tvx-P.vx)*k;P.vz+=(tvz-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;
       if(mag>0.05){P.face=Math.atan2(mx,mz);walkT+=dt*11*mag}
       P.lastVy=P.vy;P.vy-=(P.vy>0?(jumpHeld?26:40):46)*dt;
@@ -909,11 +1028,11 @@ function startAdv(LV){
       if(P.y<=gy&&P.vy<=0){P.y=gy;P.vy=0;P.g=true;P.jumps=0;P.on=onP;if(!wasG){P.sq=0.75;sfx(170,90,0.08,'sine',0.05);if(P.lastVy<-9)dust(P.x,P.y,P.z)}}else{P.g=false;P.on=null}
       P.coy=P.g?0.12:Math.max(0,P.coy-dt);
       if(P.g&&P.buf>0){P.buf=0;doJump()}
-      if(!P.g&&P.vy<0&&P.grabCD<=0&&veh==='yaya')for(const p of PL){if(p.mov)continue;const dy=p.top-P.y;if(dy<1.1||dy>2.4)continue;
+      if(!P.g&&P.vy<0&&P.grabCD<=0&&(veh==='yaya'||veh==='paten'))for(const p of PL){if(p.mov)continue;const dy=p.top-P.y;if(dy<1.1||dy>2.4)continue;
         const cx=Math.max(p.x-p.w/2,Math.min(P.x,p.x+p.w/2)),cz=Math.max(p.z-p.d/2,Math.min(P.z,p.z+p.d/2)),ddx=cx-P.x,ddz=cz-P.z,d=Math.hypot(ddx,ddz);
         if(d>0.2&&d<1.15){P.hang={top:p.top,cx,cz,nx:ddx/d,nz:ddz/d};P.vy=P.vx=P.vz=0;P.y=p.top-1.75;P.x=cx-ddx/d*0.55;P.z=cz-ddz/d*0.55;P.face=Math.atan2(ddx,ddz);P.jumps=1;sfx(240,330,0.08,'triangle');buzz(12);$('hint').style.display='block';break}}
     }
-    if(P.g&&P.on!==tramP){safeT+=dt;if(safeT>0.6&&mag<0.05){spawn.x=P.x;spawn.y=P.y;spawn.z=P.z}}else safeT=0;
+    if(P.g&&!(P.on&&P.on.mov)){safeT+=dt;if(safeT>0.6&&mag<0.05){spawn.x=P.x;spawn.y=P.y;spawn.z=P.z}}else safeT=0;
     if(P.y<-6){P.x=spawn.x;P.y=spawn.y+0.5;P.z=spawn.z;P.vy=P.vx=P.vz=0;P.hang=null;$('hint').style.display='none';
       if(shield>0){shield--;toast('Kestane kalkanı seni korudu!',2)}else{falls++;const lost=Math.min(3,nCoins);nCoins-=lost;toast('Pluf! '+(lost?'-'+lost+' balık':'Tekrar dene.'),1.8)}sfx(320,110,0.3,'sawtooth',0.04);hud()}
     hero.position.set(P.x,P.y,P.z);
@@ -935,7 +1054,7 @@ function startAdv(LV){
     cam.position.x+=(cx-cam.position.x)*Math.min(1,dt*7);cam.position.y+=(cy-cam.position.y)*Math.min(1,dt*4);cam.position.z+=(cz-cam.position.z)*Math.min(1,dt*7);
     cam.lookAt(P.x,P.y+1.3,P.z);
     // balıklar
-    const mag2=PW.lokum>0?6:0;
+    const mag2=PW.lokum>0?7:[0,2.5,4,5.5][S.upg.mik||0];
     for(const c of coins){if(!c.visible)continue;c.rotation.y+=dt*3;const dx=P.x-c.position.x,dz=P.z-c.position.z,dy=P.y+0.9-c.position.y,d=Math.hypot(dx,dz);
       if(mag2&&d<mag2&&Math.abs(dy)<6){c.position.x+=dx*dt*6;c.position.z+=dz*dt*6;c.position.y+=dy*dt*6}
       if(d<1.2&&Math.abs(dy)<1.6){c.visible=false;nCoins++;sparkle(c.position.x,c.position.y,c.position.z);sfx(988,1480,0.12,'square',0.05);hud();if(TYPE==='kosu')checkWin()}}
@@ -964,7 +1083,7 @@ function startAdv(LV){
   cam.position.set(P.x+Math.sin(yaw)*11,P.y+6.4,P.z+Math.cos(yaw)*11);cam.lookAt(P.x,P.y+1.2,P.z);
   hud();
   setTimeout(()=>{if(!running)return;if(FIN){toast(LMNAME[FIN]+': üstteki 3 kafese tırman!',3.5);speak([{t:LMINFO[FIN][0],l:'tr-TR'}])}
-    else toast(TYPE==='kosu'?'100 saniyede 35 altın balık topla!':TYPE==='hediye'?'Kediyi kurtar, çatıdaki nazar sandığını bul!':TYPE==='cati'?'Merdivenlerden çatılara çık, kedileri kurtar!':'Altın ışık sütunlarındaki 3 kediyi kurtar!',3.2);
+    else toast(TYPE==='kosu'?(100+10*(S.upg.sure||0))+' saniyede 35 altın balık topla!':TYPE==='hediye'?'Kediyi kurtar, çatıdaki nazar sandığını bul!':TYPE==='cati'?'Merdivenlerden çatılara çık, kedileri kurtar!':'Altın ışık sütunlarındaki 3 kediyi kurtar!',3.2);
     if(HAS('duduk'))sfx(180,170,0.8,'sawtooth',0.05)},2600);
   raf=requestAnimationFrame(loop);
   window.__adv={P,cages,get chest(){return chest},openTalk,step,get near(){return near},finish,PW,TYPE,roofs,get nCoins(){return nCoins}};
