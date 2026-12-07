@@ -42,7 +42,7 @@ h1,h2{margin:0;line-height:1.05}
 <main id="app" aria-live="polite"><h1>My Cat</h1><p>Oyun yükleniyor…</p></main>
 <script>
 {
-const APP_VERSION='21';
+const APP_VERSION='22';
 let inAdv=false;
 /* otomatik güncelleme: GitHub'daki yeni sürümü fark edip kendini yeniler */
 try{if(/github\.io$/.test(location.hostname)){
@@ -1515,7 +1515,7 @@ function startAdv(LV,PTY){
     if(TPL==='sahil'){c.fillStyle='#C9D8C2';const a=W2M(-52,-52),b=W2M(52,14);c.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}
     c.fillStyle='#9AA3AF';[-24,0,24].forEach(x=>{const a=W2M(x-3,-52);c.fillRect(a[0],a[1],6*mS,104*mS)});
     if(BL){const a=W2M(BL.px-8.5,BL.pz-6);c.fillStyle='#3AA84A';c.fillRect(a[0],a[1],17*mS,12*mS);c.font='16px sans-serif';c.textAlign='center';const q=W2M(BL.px,BL.pz);c.fillText('⚽',q[0],q[1]+6)}
-    PL.forEach(p=>{if(p.mov||p.w*p.d<4||(BL&&Math.abs(p.x-BL.px)<9&&Math.abs(p.z-BL.pz)<9))return;const a=W2M(p.x-p.w/2,p.z-p.d/2);c.fillStyle=p.top>6?'#C98B6B':'#E3B98F';c.fillRect(a[0],a[1],p.w*mS,p.d*mS)});
+    PL.forEach(p=>{if(p.mov||p.w*p.d<4||(BL&&Math.abs(p.x-BL.px)<9&&Math.abs(p.z-BL.pz)<9))return;const a=W2M(p.x-p.w/2,p.z-p.d/2);const big=p.w>17||p.d>17,low=p.top-(p.bot||0)<1.2&&p.top<6;c.fillStyle=big||low?(p.w>40?'#B9C0CA':'#E9E1CF'):p.top>6?'#C98B6B':'#E3B98F';c.fillRect(a[0],a[1],p.w*mS,p.d*mS)});
     const dot=(x,z,r,f,s)=>{const q=W2M(x,z);c.beginPath();c.arc(q[0],q[1],r,0,7);c.fillStyle=f;c.fill();if(s){c.lineWidth=3;c.strokeStyle=s;c.stroke()}};
     const t=wpPos();if(t){const a=W2M(P.x,P.z),b=W2M(t.x,t.z);c.setLineDash([6,5]);c.lineWidth=4;c.strokeStyle='#FFC93C';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([])}
     c.font='800 12px "Baloo 2",sans-serif';c.textAlign='center';
