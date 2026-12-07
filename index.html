@@ -42,7 +42,7 @@ h1,h2{margin:0;line-height:1.05}
 <main id="app" aria-live="polite"><h1>My Cat</h1><p>Oyun yükleniyor…</p></main>
 <script>
 {
-const APP_VERSION='11';
+const APP_VERSION='12';
 let inAdv=false;
 /* otomatik güncelleme: GitHub'daki yeni sürümü fark edip kendini yeniler */
 try{if(/github\.io$/.test(location.hostname)){
@@ -583,22 +583,29 @@ const QA={
  opp:()=>{const o=R_([['big','small','büyük','küçük'],['hot','cold','sıcak','soğuk'],['happy','sad','mutlu','üzgün'],['up','down','yukarı','aşağı'],['day','night','gündüz','gece'],['fast','slow','hızlı','yavaş'],['open','close','açık','kapalı'],['yes','no','evet','hayır'],['black','white','siyah','beyaz'],['old','new','eski','yeni'],['tall','short','uzun','kısa'],['in','out','içeri','dışarı']]);return T_('opp:'+o[0],'What is the opposite of "'+o[0]+'"?','“'+o[2]+'” kelimesinin zıttı ne?',{keys:[o[1]].concat(o[1]==='close'?['closed']:o[1]==='short'?['small']:[]),model:o[1].charAt(0).toUpperCase()+o[1].slice(1)+'.',reply:()=>'Yes! '+o[0]+' and '+o[1]+'!',pic:'↔️'})},
  whatdo:()=>{const o=R_([['ball',['play','kick','throw'],'I play with it.'],['book',['read','look'],'I read it.'],['pencil',['write','draw'],'I write with it.'],['spoon',['eat','soup'],'I eat with it.'],['cup',['drink','tea','water','milk'],'I drink from it.'],['bike',['ride','cycle'],'I ride it.'],['kite',['fly','play'],'I fly it.'],['key',['open','door','lock'],'I open the door.'],['umbrella',['rain','open','hold'],'I use it in the rain.'],['towel',['dry','wash','bath'],'I dry my hands.'],['crayon',['draw','color','paint'],'I draw with it.'],['blanket',['sleep','warm','bed'],'I sleep with it.']]);const n=NOUNS.find(x=>x.w===o[0]);return T_('do:'+o[0],'What do you do with '+n.a+'?','Bir '+n.tr+' ile ne yaparsın?',{keys:o[1],model:o[2],reply:()=>'Yes! Good answer!',pic:n.pic})},
  which:()=>{const a=R_(['elephant','horse','cow','bear','lion']),b=R_(['mouse','bee','frog','bird','duck']);return T_('wh:'+a+b,'Which is bigger, a '+a+' or a '+b+'?','Hangisi daha büyük: '+a+' mı '+b+' mı?',{keys:[a],model:'A '+a+'.',reply:()=>'Correct! The '+a+' is bigger!',pic:'🐘🐭'})},
- rep:(lvl)=>{const it=genTask(Math.min(4,1+lvl),lvl<2?6:12,new Set());return T_('rep:'+it.w,'Please say: "'+it.w+'"','Lütfen söyle: “'+it.tr+'”',{target:it.w,model:it.w,reply:()=>R_(['Perfect!','Great job!','Well done!','Super!']),pic:it.pic})},
- trans:()=>{const it=genTask(R_([3,4,6]),30,new Set());return T_('tr:'+it.w,'Say it in English, please!','İngilizce söyle: “'+it.tr+'”',{target:it.w,model:it.w,hide:true,reply:()=>R_(['Excellent English!','Wonderful!','You are a star!']),pic:it.pic})}
+ rep:(mw)=>{const it=genShort(mw);return T_('rep:'+it.w,'Say:',it.tr,{target:it.w,model:it.w,reply:()=>R_(['Perfect!','Great job!','Well done!','Super!']),pic:it.pic})},
+ trans:(mw)=>{const it=genShort(mw);return T_('tr:'+it.w,'Say it in English:',it.tr,{target:it.w,model:it.w,hide:true,reply:()=>R_(['Excellent English!','Wonderful!','You are a star!']),pic:it.pic})}
 };
 const R_=a=>a[Math.floor(Math.random()*a.length)];
+const wc=t=>t.trim().split(/\s+/).length;
+const maxW=LV=>LV<=5?2:LV<=12?3:LV<=19?5:7;
+const SHORTOP=[['Be free!','Özgür ol!'],['Come here!','Buraya gel!'],['Let\'s go!','Hadi gidelim!'],['Open, please!','Aç, lütfen!'],['Jump out!','Dışarı zıpla!'],['Come on!','Haydi!'],['Hello, friend!','Merhaba, arkadaşım!'],['Thank you!','Teşekkürler!'],['You are free!','Özgürsün!'],['Follow me!','Beni takip et!'],['Open the door!','Kapıyı aç!'],['I am here!','Ben buradayım!']];
+function genShort(mw){const tiers=mw<=2?[1,2]:mw<=3?[2,3]:mw<=5?[3,4]:[4,6];let best=null;
+  for(let k=0;k<50;k++){const it=genTask(R_(tiers),mw<=2?3:12,new Set());if(wc(it.w)<=mw)return it;if(!best||wc(it.w)<wc(best.w))best=it}return best}
 function makeDialog(LV,i,cname){
   S.seenD=S.seenD||[];const used=new Set(S.seenD),out=[];
   const poolA=['what','color','many','like','sound','how','can','word','plural','want','big','what','color','word'],poolB=['fav','age','where','hungry','weather','ist','fam','feel','have','opp','whatdo','which','word','plural','ist','like','can','sound','want'];
   const pickT=(pool,arg)=>{for(let k=0;k<30;k++){const t=QA[R_(pool)](arg);if(!used.has(t.key)&&!out.some(o=>o.key===t.key)){used.add(t.key);return t}}return QA[R_(pool)](arg)};
-  const lvl=LV<=8?0:LV<=17?1:2;
-  if(i===0&&!used.has('name:'+LV)&&Math.random()<0.5)out.push(QA.name(cname));
-  if(lvl===0){if(!out.length)out.push(pickT(poolA));if(Math.random()<0.5)out.push(QA.rep(0))}
-  if(lvl===1){out.push(pickT(out.length?poolB:poolA));out.push(pickT(poolB));if(Math.random()<0.5)out.push(QA.rep(1))}
-  if(lvl===2){out.push(pickT(poolB));out.push(Math.random()<0.5?QA.trans():pickT(poolB.concat(poolA)))}
-  let op=R_(OPENERS);if(Math.random()<0.4){const nm=op[0].replace(/[!.]$/,'');op=[nm+', '+cname+'!',op[1].replace(/[!.]$/,'')+', '+cname+'!']}
-  if(lvl>=1&&Math.random()<0.4){const it=genTask(R_([4,6]),30,new Set());op=[it.w,it.tr]}
-  out.push(T_('open:'+op[0],'Now say the magic words to open the cage!','Kafesi açmak için sihirli cümleyi söyle: “'+op[1]+'”',{target:op[0],model:op[0],hide:lvl===2&&Math.random()<0.5,reply:()=>'Thank you so much!',pic:'🔑'}));
+  const mw=maxW(LV),lvl=LV<=5?0:LV<=12?1:LV<=19?2:3;
+  if(i===0&&!used.has('name:'+LV)&&Math.random()<0.4)out.push(QA.name(cname));
+  if(lvl===0){if(!out.length)out.push(pickT(poolA))}
+  if(lvl===1){if(!out.length)out.push(pickT(poolA));if(Math.random()<0.5)out.push(QA.rep(mw))}
+  if(lvl===2){out.push(pickT(out.length?poolB:poolA));out.push(Math.random()<0.5?QA.rep(mw):pickT(poolB))}
+  if(lvl===3){out.push(pickT(poolB));out.push(Math.random()<0.5?QA.trans(mw):pickT(poolB.concat(poolA)))}
+  let op=R_(OPENERS.concat(SHORTOP).filter(o=>wc(o[0])<=mw));
+  if(Math.random()<0.4&&wc(op[0])+1<=mw)op=[op[0].replace(/[!.]$/,'')+', '+cname+'!',op[1].replace(/[!.]$/,'')+', '+cname+'!'];
+  if(mw>=5&&Math.random()<0.35){const it=genShort(mw);op=[it.w,it.tr]}
+  out.push(T_('open:'+op[0],'Magic words:',op[1],{target:op[0],model:op[0],hide:lvl===3&&Math.random()<0.4,reply:()=>R_(['Thank you so much!','Thank you!','Yay! I am free!']),pic:'🔑'}));
   S.seenD=[...S.seenD,...out.map(o=>o.key)].slice(-400);save();
   return out;
 }
@@ -1011,13 +1018,17 @@ function startAdv(LV){
     const stopRec=()=>{clearTimeout(to);const r=arec;arec=null;listening=false;setMic(false);try{r&&r.abort()}catch(e){}try{AC&&AC.resume()}catch(e){}};
     const say=parts=>{stopRec();speak(parts)};
     const cur=()=>c.turns[ti];
-    const show=first=>{const t=cur();att=0;q('dWho').textContent=who+' soruyor ('+(ti+1)+'/'+c.turns.length+')';q('dQ').textContent=t.hide?'? ? ?':t.say;q('dTr').textContent=t.tr;q('dEx').textContent='';q('dPic').textContent=t.pic||'';
+    const show=first=>{const t=cur();att=0;
+      q('dWho').textContent=(t.target?(t.key.startsWith('open:')?'Kafesi açan sihirli cümle':t.hide?'İngilizcesini sen bul':'Bu cümleyi söyle'):who+' soruyor')+' ('+(ti+1)+'/'+c.turns.length+')';
+      q('dQ').textContent=t.target?(t.hide?'? ? ?':t.target):t.say;q('dTr').textContent=t.target?'Anlamı: '+t.tr:t.tr;q('dEx').textContent='';q('dPic').textContent=t.pic||'';
+      q('dQ').style.fontSize=(t.target&&!t.hide?t.target:t.say).length>30?'20px':'24px';
       q('dStep').textContent=t.target?'Cümleyi söyle':'İngilizce cevap ver';pR.textContent='Mikrofona bas, İngilizce cevap ver';
-      const parts=[];if(first)parts.push({t:isChest?'Papi bir bilmece soruyor!':who+' seninle İngilizce konuşmak istiyor. Cevap ver!',l:'tr-TR'});if(t.hide)parts.push({t:'Bunu İngilizce söyle: '+t.tr.replace(/^.*“|”$/g,''),l:'tr-TR'});else parts.push({t:t.say,l:'en-US'});say(parts)};
+      const parts=[];if(first)parts.push({t:isChest?'Papi bir bilmece soruyor!':who+' seninle konuşmak istiyor!',l:'tr-TR'});
+      if(t.target&&t.hide)parts.push({t:'Bunu İngilizce söyle: '+t.tr,l:'tr-TR'});else if(t.target)parts.push({t:'Şimdi söyle:',l:'tr-TR'},{t:t.target,l:'en-US'});else parts.push({t:t.say,l:'en-US'});say(parts)};
     const close=()=>{stopRec();pn.style.display='none';paused=false};
     const judgeA=heard=>{const t=cur();att++;const h=norm(heard.join(' | '));
       const ok=t.keys?t.keys.some(k=>(' '+h.replace(/\|/g,' ')+' ').includes(' '+norm(k)+' ')):score({w:t.target},heard)>=0.72;
-      if(ok){bubble(false,t.hide?t.target:t.say);bubble(true,heard[0]);const rp=t.reply(h);setTimeout(()=>bubble(false,rp),300);
+      if(ok){bubble(false,t.target?t.target:t.say);bubble(true,heard[0]);const rp=t.reply(h);setTimeout(()=>bubble(false,rp),300);
         sfx(660,990,0.15,'triangle',0.06);ti++;
         if(ti>=c.turns.length){say([{t:rp,l:'en-US'}]);pR.innerHTML='<b style="color:#1E7A4A">Harika! Kafes açılıyor…</b>';setTimeout(()=>{close();isChest?openChest(c):freeCage(c)},1400);return}
         pR.innerHTML='<b style="color:#1E7A4A">'+esc(rp)+'</b>';say([{t:rp,l:'en-US'}]);setTimeout(()=>{if(pn.style.display!=='none')show(false)},1800);return}
@@ -1025,8 +1036,8 @@ function startAdv(LV){
       pR.innerHTML=`<b style="color:#C25E00">Neredeyse!${t.target?' ('+pct+')':''}</b> Duyduğum: “${esc(heard[0]||'…')}”${t.target?'<div>'+esc(tip(t.target))+'</div>':''}`;
       if(att>=2||t.hide&&att>=1){q('dEx').textContent='Örnek cevap: '+t.model;if(t.hide)q('dQ').textContent=t.target}
       say(att>=2?[{t:'Şöyle diyebilirsin:',l:'tr-TR'},{t:t.model,l:'en-US',r:0.7}]:[{t:'Tekrar dene!',l:'tr-TR'},{t:t.hide?t.target:t.say,l:'en-US',r:0.75}])};
-    q('pL').onclick=()=>{const t=cur();say([{t:t.hide&&att<1?t.tr.replace(/^.*“|”$/g,''):t.hide?t.target:t.say,l:t.hide&&att<1?'tr-TR':'en-US'}])};
-    q('pS').onclick=()=>{const t=cur();say([{t:t.hide?t.target:t.say,l:'en-US',r:0.55}]);if(t.hide){q('dQ').textContent=t.target}};
+    q('pL').onclick=()=>{const t=cur();say([t.target?{t:t.target,l:'en-US'}:{t:t.say,l:'en-US'}]);if(t.hide)q('dQ').textContent=t.target};
+    q('pS').onclick=()=>{const t=cur();say([{t:t.target||t.say,l:'en-US',r:0.55}]);if(t.hide)q('dQ').textContent=t.target};
     q('pC').onclick=close;
     q('pT').onclick=()=>{stopRec();pF.style.display='flex'};
     pF.onsubmit=e=>{e.preventDefault();const i=q('pI');if(i.value.trim())judgeA([i.value]);i.value=''};
@@ -1035,12 +1046,12 @@ function startAdv(LV){
       if(micBlocked){pF.style.display='flex';pR.textContent='Mikrofon kapalı: yazarak dene';return}
       try{speechSynthesis.cancel()}catch(e){}try{AC&&AC.suspend()}catch(e){}
       const r=new SR();arec=r;r.lang='en-US';r.interimResults=false;r.continuous=false;r.maxAlternatives=5;
-      listening=true;setMic(true);pR.textContent='Dinliyorum… şimdi cevap ver!';
+      listening=true;setMic(true);pR.textContent='Hazırlan…';
       to=setTimeout(()=>{if(listening&&arec===r){stopRec();pR.textContent='Duyamadım. Telefona yakın ve yüksek sesle tekrar dene.'}},8000);
       r.onresult=e=>{if(arec!==r)return;const alts=[...e.results[0]].map(x=>x.transcript);stopRec();judgeA(alts)};
       r.onerror=e=>{if(arec!==r)return;stopRec();if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){micBlocked=true;pF.style.display='flex';pR.textContent='Mikrofona izin yok: yazarak dene'}else pR.textContent='Duyamadım, tekrar bas ve cevap ver.'};
       r.onend=()=>{if(arec!==r)return;stopRec();pR.textContent='Duyamadım, tekrar bas ve cevap ver.'};
-      try{r.start()}catch(e){stopRec();micBlocked=true;pF.style.display='flex';pR.textContent='Mikrofon açılamadı: yazarak dene'}};
+      setTimeout(()=>{if(arec!==r)return;pR.textContent='Dinliyorum… şimdi cevap ver!';try{r.start()}catch(e){stopRec();micBlocked=true;pF.style.display='flex';pR.textContent='Mikrofon açılamadı: yazarak dene'}},400)};
     show(true);
   }
   const hud=()=>{$('hC').textContent=nCoins;cages.forEach(c=>{const e=ui.querySelector('[data-f="'+c.name+'"]');if(e&&c.free){e.style.opacity=1;e.style.filter='none'}});
