@@ -42,7 +42,7 @@ h1,h2{margin:0;line-height:1.05}
 <main id="app" aria-live="polite"><h1>My Cat</h1><p>Oyun yükleniyor…</p></main>
 <script>
 {
-const APP_VERSION='26';
+const APP_VERSION='27';
 let inAdv=false;
 /* otomatik güncelleme: GitHub'daki yeni sürümü fark edip kendini yeniler */
 try{if(/github\.io$/.test(location.hostname)){
@@ -710,7 +710,7 @@ const DISTRICTS=[['fatih','Fatih','A'],['beyoglu','Beyoğlu','A'],['besiktas','B
 const DLOC={fatih:[41.012,28.945,"Fatih'e",'🕌'],beyoglu:[41.034,28.977,"Beyoğlu'na",'🗼'],besiktas:[41.055,29.008,"Beşiktaş'a",'🏛️'],uskudar:[41.024,29.03,"Üsküdar'a",'🗼'],kadikoy:[40.99,29.045,"Kadıköy'e",'🚉'],
  sariyer:[41.17,29.03,"Sarıyer'e",'🏰'],sisli:[41.065,28.99,"Şişli'ye",''],eyupsultan:[41.11,28.92,"Eyüpsultan'a",''],kagithane:[41.085,28.97,"Kağıthane'ye",''],zeytinburnu:[40.995,28.905,"Zeytinburnu'na",''],bakirkoy:[40.975,28.855,"Bakırköy'e",''],bayrampasa:[41.045,28.905,"Bayrampaşa'ya",''],esenler:[41.04,28.875,"Esenler'e",''],gungoren:[41.02,28.875,"Güngören'e",''],bagcilar:[41.04,28.845,"Bağcılar'a",''],bahcelievler:[41.0,28.86,"Bahçelievler'e",''],gaziosmanpasa:[41.07,28.905,"Gaziosmanpaşa'ya",''],sultangazi:[41.105,28.87,"Sultangazi'ye",''],kucukcekmece:[41.0,28.79,"Küçükçekmece'ye",''],basaksehir:[41.095,28.79,"Başakşehir'e",''],avcilar:[40.985,28.72,"Avcılar'a",''],esenyurt:[41.03,28.67,"Esenyurt'a",''],beylikduzu:[40.99,28.64,"Beylikdüzü'ne",''],buyukcekmece:[41.03,28.57,"Büyükçekmece'ye",''],arnavutkoy:[41.19,28.74,"Arnavutköy'e",''],catalca:[41.2,28.45,"Çatalca'ya",''],silivri:[41.11,28.25,"Silivri'ye",''],
  adalar:[40.873,29.09,"Adalar'a",'⛴️'],beykoz:[41.13,29.11,"Beykoz'a",'🏰'],atasehir:[40.99,29.12,"Ataşehir'e",''],umraniye:[41.025,29.11,"Ümraniye'ye",''],maltepe:[40.94,29.14,"Maltepe'ye",''],kartal:[40.9,29.2,"Kartal'a",''],pendik:[40.885,29.26,"Pendik'e",''],tuzla:[40.83,29.31,"Tuzla'ya",''],cekmekoy:[41.04,29.19,"Çekmeköy'e",''],sancaktepe:[41.0,29.23,"Sancaktepe'ye",''],sultanbeyli:[40.965,29.27,"Sultanbeyli'ye",''],sile:[41.16,29.6,"Şile'ye",'🏖️']};
-const DLM={fatih:'Ayasofya, Yerebatan, Topkapı, Tahtakale Çarşısı',beyoglu:'Galata Kulesi, İstiklal',besiktas:'Dolmabahçe Sarayı',uskudar:'Kız Kulesi, Çamlıca',kadikoy:'Haydarpaşa Garı, Moda',sariyer:'Rumeli Hisarı',beykoz:'Anadolu Hisarı',adalar:'Büyükada, faytonsuz adalar',eyupsultan:'Pierre Loti tepesi',sile:'Şile Feneri'};
+const DLM={fatih:'Tahtakale Çarşısı (her bölüm) · Kapalıçarşı, Yerebatan, Topkapı, Sultanahmet, Ayasofya (finaller)',beyoglu:'Galata Kulesi',besiktas:'Dolmabahçe Sarayı',uskudar:'Kız Kulesi',kadikoy:'Haydarpaşa Garı',sariyer:'Rumeli Hisarı',beykoz:'Anadolu Hisarı',adalar:'Büyükada',eyupsultan:'Pierre Loti Tepesi',sile:'Şile Feneri'};
 const EU_LAND=[[41.36,28.15],[41.36,28.55],[41.33,28.7],[41.27,28.9],[41.25,29.02],[41.235,29.1],[41.2,29.075],[41.17,29.06],[41.12,29.058],[41.085,29.053],[41.07,29.043],[41.047,29.026],[41.04,29.004],[41.025,28.986],[41.012,28.984],[41.005,28.97],[41.003,28.945],[40.99,28.92],[40.975,28.87],[40.965,28.8],[40.98,28.72],[40.975,28.64],[41.01,28.58],[41.02,28.52],[41.06,28.35],[41.08,28.22],[41.09,28.15]];
 const AS_LAND=[[41.235,29.125],[41.2,29.1],[41.17,29.077],[41.12,29.072],[41.085,29.068],[41.07,29.062],[41.047,29.042],[41.03,29.022],[41.022,29.012],[41.0,29.02],[40.985,29.026],[40.965,29.04],[40.955,29.09],[40.92,29.13],[40.89,29.18],[40.87,29.23],[40.83,29.28],[40.8,29.33],[40.78,29.7],[41.15,29.7],[41.18,29.61],[41.21,29.3],[41.22,29.15]];
 const BRIDGES=[['15 Temmuz Şehitler Köprüsü',41.046,29.02,29.047],['Fatih Sultan Mehmet Köprüsü',41.091,29.05,29.071],['Yavuz Sultan Selim Köprüsü',41.2,29.068,29.105]];
@@ -862,7 +862,7 @@ function advScreen(){
       <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px">${Array.from({length:25},(_,i)=>{const n=i+1,open=n<=done+1,isFn=isF&&!!FINALS[n],st=S.ist.stars[D+':'+n]||0;
         return `<button class="lvb" data-n="${n}" ${open?'':'disabled'} style="border:0;font:inherit;min-height:52px;border-radius:14px;font-weight:800;cursor:${open?'pointer':'default'};background:${n===sel?'var(--coral)':n<=done?'var(--green)':open?'#fff':'#E6EEF7'};color:${n===sel||n<=done?'#fff':open?'var(--ink)':'#8A94A8'};box-shadow:0 3px 0 #CFE3F5;outline:${isFn?'3px solid #FFC93C':'none'}">${n}<div style="font-size:11px;line-height:1">${n<=done?'<span style="color:#FFE27A">'+'★'.repeat(st)+'</span><span style="opacity:.35">'+'★'.repeat(3-st)+'</span>':isFn?'tarihi':''}</div></button>`}).join('')}</div></section>
     <section class="card" style="display:flex;flex-direction:column;gap:4px">
-      <div class="small" style="font-weight:800;color:#C2410C">BÖLÜM ${sel} · ${esc(LTNAME[t]).toUpperCase()}</div><div class="small">Sahne: <b>${esc(fin?LMNAME[fin]+' meydanı':TPLNAME[['uskudar','besiktas','sariyer','beykoz'].includes(D)?'sahil':tplOf(LX)])}</b>${D==='uskudar'?' · 🗼 Kız Kulesi her bölümde: iskeleden yürü, içini gez!':''}${['uskudar','besiktas','sariyer','beykoz'].includes(D)?' · 🌉 Boğaz köprüsünden karşıya yürü!':''}${D==='fatih'||D==='uskudar'?' · 🚇 Marmaray istasyonu var':''} · ${esc(TODNAME[todOf(LX)])}${snowOf(LX)?' · karlı':''}</div>
+      <div class="small" style="font-weight:800;color:#C2410C">BÖLÜM ${sel} · ${esc(LTNAME[t]).toUpperCase()}</div><div class="small">Sahne: <b>${esc(fin?LMNAME[fin]+' meydanı':TPLNAME[['uskudar','besiktas','sariyer','beykoz'].includes(D)?'sahil':tplOf(LX)])}</b>${D==='uskudar'?' · 🗼 Kız Kulesi her bölümde: iskeleden yürü, içini gez!':['beyoglu','besiktas','sariyer','beykoz','fatih','kadikoy','sile','eyupsultan','adalar'].includes(D)?' · 🏛️ Tarihi yer her bölümde: Gez, öğren, rozet kazan!':''}${['uskudar','besiktas','sariyer','beykoz'].includes(D)?' · 🌉 Boğaz köprüsünden karşıya yürü!':''}${D==='fatih'||D==='uskudar'?' · 🚇 Marmaray istasyonu var':''} · ${esc(TODNAME[todOf(LX)])}${snowOf(LX)?' · karlı':''}</div>
       <b style="font-size:20px">${fin?esc(LMNAME[fin])+' finali':t==='kosu'?'100 saniyede 35 altın balık topla':t==='cati'?'Damdan dama zıpla, çatıdaki kedileri kurtar':t==='hediye'?'Çatılarda saklı nazar boncuklu sandığı bul':'Sokaklardaki 3 kediyi kurtar'}</b>
       <div class="small">${gift&&!S.ist.gifts.includes(gift[0])?'Gizli hediye: <b>'+esc(gift[1])+'</b> · '+esc(gift[2]):fin?esc(LMINFO[fin][0]):'Meyve ağaçları, futbol sahası, tuzaklar ve canavarlar seni bekliyor.'}</div>
     </section>
@@ -942,12 +942,12 @@ function startAdv(LV,PTY,D){
   // yokuş: teraslı yol katmanları ve aralarda merdivenli sokaklar
   if(TPL==='yokus'){CEN.forEach(bz=>{const b=rowBase(bz);if(b>0)plat(0,bz,HB*2,BS+0.02,b,snowC(0x7B828E),b)});
     [-24,0,24].forEach(c=>{const lo=rowBase(c+12),n=4;for(let k=1;k<=n;k++)plat(0,c+3-(k-0.5)*1.5,HB*2,1.5,lo+k*0.4,snowC(0xC9B79A),lo+k*0.4)})}
-  let pitchAt=null,sportAt=null;const PB=TPL==='sahil'?[CEN[3],CEN[1]]:TPL==='surlar'?[CEN[3],CEN[3]]:[CEN[0],CEN[3]],PS=TPL==='sahil'?[CEN[2],CEN[1]]:TPL==='surlar'?[CEN[3],CEN[2]]:[CEN[1],CEN[3]];
+  let pitchAt=null,sportAt=null,lmAt=null;const LMB=['beyoglu','besiktas','sariyer','beykoz','fatih','kadikoy','sile','eyupsultan','adalar'].includes(DIST)&&!FIN?(TPL==='sahil'?[CEN[1],CEN[1]]:[CEN[2],CEN[3]]):null;const PB=TPL==='sahil'?[CEN[3],CEN[1]]:TPL==='surlar'?[CEN[3],CEN[3]]:[CEN[0],CEN[3]],PS=TPL==='sahil'?[CEN[2],CEN[1]]:TPL==='surlar'?[CEN[3],CEN[2]]:[CEN[1],CEN[3]];
   for(const bx of CEN)for(const bz of CEN){
     if((LM||TPL==='meydan')&&Math.abs(bx)===12&&Math.abs(bz)===12)continue;
     if(TPL==='sahil'&&bz>0)continue;
     if(TPL==='surlar'&&bx<0)continue;
-    const B=rowBase(bz);plat(bx,bz,BS,BS,B+0.25,snowC(0xD9D2C5),B+0.25);if(bx===PB[0]&&bz===PB[1]){pitchAt={x:bx,z:bz,y:B+0.25};continue}if(bx===PS[0]&&bz===PS[1]){sportAt={x:bx,z:bz,y:B+0.25};continue}
+    const B=rowBase(bz);plat(bx,bz,BS,BS,B+0.25,snowC(0xD9D2C5),B+0.25);if(bx===PB[0]&&bz===PB[1]){pitchAt={x:bx,z:bz,y:B+0.25};continue}if(bx===PS[0]&&bz===PS[1]){sportAt={x:bx,z:bz,y:B+0.25};continue}if(LMB&&bx===LMB[0]&&bz===LMB[1]){lmAt={x:bx,z:bz,y:B+0.25};continue}
     const offs=TPL==='carsi'?[-6.6,0,6.6]:[-4.5,4.5],fmax=TPL==='carsi'?5.4:7.4,fmin=TPL==='carsi'?4.4:6;
     for(const ox of offs)for(const oz of offs){
       const lot={bx,bz,x:bx+ox,z:bz+oz,base:B+0.25};
@@ -1547,7 +1547,7 @@ function startAdv(LV,PTY,D){
   const W2M=(x,z)=>[mW/2+x*mS,mH/2+z*mS];
   function mapMarkers(){const L=[];cages.forEach(c=>{if(!c.free)L.push({k:'cage',c,x:c.x,z:c.z,name:c.name})});
     if(PM)for(const id in ghosts){const g=ghosts[id];if(!g.has)continue;const p=plist().find(q=>q.id===id);if(p)L.push({k:'pl',id,x:g.grp.position.x,z:g.grp.position.z,name:p.name||'Oyuncu',team:p.team})}
-    if(chest&&!chest.open)L.push({k:'chest',x:chest.x,z:chest.z,name:'Nazar sandığı'});if(BL)L.push({k:'pitch',x:BL.px,z:BL.pz,y:BL.py,name:'Futbol sahası'});if(SPA)L.push({k:'spor',x:SPA.x,z:SPA.z,y:SPA.y,name:'Spor alanı'});if(LMX&&!inside)L.push({k:'lm',x:LMX.dx,z:LMX.dz-1.2,y:0.8,name:'Kız Kulesi'});gates.forEach(g=>{if(g.gate)L.push({k:'gate',x:g.x,z:g.z,y:g.y,name:g.kind==='marmaray'?'Ⓜ Marmaray':g.name})});return L}
+    if(chest&&!chest.open)L.push({k:'chest',x:chest.x,z:chest.z,name:'Nazar sandığı'});if(BL)L.push({k:'pitch',x:BL.px,z:BL.pz,y:BL.py,name:'Futbol sahası'});if(SPA)L.push({k:'spor',x:SPA.x,z:SPA.z,y:SPA.y,name:'Spor alanı'});if(LMX&&!inside)L.push({k:'lm',x:LMX.dx,z:LMX.dz-1.2,y:LMX.dy,name:LMX.name});gates.forEach(g=>{if(g.gate)L.push({k:'gate',x:g.x,z:g.z,y:g.y,name:g.kind==='marmaray'?'Ⓜ Marmaray':g.name})});return L}
   let mapIst=false;
   function drawMap(){const ww=wrap.clientWidth,wh=wrap.clientHeight,sz=Math.max(160,Math.min(wh-60,ww-240));mC.width=mC.height=sz;mW=mH=sz;mS=sz/112;
     if(mapIst){drawIstanbul(mC,{view:'all',me:DIST,sel:DIST});return}
@@ -1561,7 +1561,7 @@ function startAdv(LV,PTY,D){
     const t=wpPos();if(t){const a=W2M(P.x,P.z),b=W2M(t.x,t.z);c.setLineDash([6,5]);c.lineWidth=4;c.strokeStyle='#FFC93C';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([])}
     c.font='800 12px "Baloo 2",sans-serif';c.textAlign='center';
     mapMarkers().forEach(m=>{const sel=mapSel&&(m.c?mapSel.c===m.c:mapSel.id===m.id);
-      if(m.k==='gate'){dot(m.x,m.z,sel?10:7,'#2BB673','#fff');const q=W2M(m.x,m.z);c.fillStyle='#1B2A4A';c.fillText(m.name,Math.max(30,Math.min(mW-30,q[0])),q[1]+(q[1]<20?20:-10))}else if(m.k==='lm'){dot(m.x,m.z,sel?11:8,'#7B61FF','#fff');const q=W2M(m.x,m.z);c.fillStyle='#1B2A4A';c.fillText('🗼 '+m.name,q[0],q[1]-12)}else if(m.k==='pitch'||m.k==='spor'){if(sel)dot(m.x,m.z,12,'rgba(255,255,255,.5)','#1B2A4A')}else if(m.k==='cage')dot(m.x,m.z,sel?10:7,'#FFC93C','#1B2A4A');else if(m.k==='chest')dot(m.x,m.z,7,'#7B61FF','#fff');
+      if(m.k==='gate'){dot(m.x,m.z,sel?10:7,'#2BB673','#fff');const q=W2M(m.x,m.z);c.fillStyle='#1B2A4A';c.fillText(m.name,Math.max(30,Math.min(mW-30,q[0])),q[1]+(q[1]<20?20:-10))}else if(m.k==='lm'){dot(m.x,m.z,sel?11:8,'#7B61FF','#fff');const q=W2M(m.x,m.z);c.fillStyle='#1B2A4A';c.fillText('🏛️ '+m.name,q[0],q[1]-12)}else if(m.k==='pitch'||m.k==='spor'){if(sel)dot(m.x,m.z,12,'rgba(255,255,255,.5)','#1B2A4A')}else if(m.k==='cage')dot(m.x,m.z,sel?10:7,'#FFC93C','#1B2A4A');else if(m.k==='chest')dot(m.x,m.z,7,'#7B61FF','#fff');
       else{dot(m.x,m.z,sel?10:8,teamCol(m.team),'#fff');const q=W2M(m.x,m.z);c.fillStyle='#1B2A4A';c.fillText(m.name,q[0],q[1]-12)}});
     const me=W2M(P.x,P.z);c.save();c.translate(me[0],me[1]);c.rotate(-P.face+Math.PI);c.beginPath();c.moveTo(0,-11);c.lineTo(8,8);c.lineTo(-8,8);c.closePath();c.fillStyle='#FF6B5B';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.restore();
     c.fillStyle='#1B2A4A';c.fillText('Sen',me[0],me[1]+22)}
@@ -1765,40 +1765,89 @@ function startAdv(LV,PTY,D){
     tagStep(dt)}
   const sportAct=s=>{if(s.st==='basket')return basketShot(s);if(s.st==='dans')return simonGame();if(s.st==='tenis')return racketGame();if(s.st==='tag')return tagStart(s)};
 
-  /* ---------- tarihi yer: Kız Kulesi (Üsküdar) · fotoğraf, anlatım, sorular, iç gezme ---------- */
-  const lmSpots=[];let LMX=null,inside=false,outPos=null;
-  const LMD={kizkulesi:{name:'Kız Kulesi',en:"Maiden's Tower",wiki:"Maiden's Tower",
+  /* ---------- tarihi yerler: fotoğraf, iki dilli anlatım, kısa sorular, rozet, iç gezme ---------- */
+  const lmSpots=[];let LMX=null,inside=false,outPos=null,LMK=null;
+  const LMD={
+   kizkulesi:{name:'Kız Kulesi',en:"Maiden's Tower",wiki:["Maiden's Tower"],pic:'🗼',type:'sea',col:0xF4EFE6,
     narEN:"This is the Maiden's Tower. It is on a small island in the sea, near Üsküdar. It is very, very old. Long ago, it was a lighthouse. Its light helped the ships at night.",
     narTR:"Burası Kız Kulesi. Üsküdar'ın 200 metre açığında, denizdeki küçük bir adada duruyor. Çok ama çok eski. Eskiden bir deniz feneriydi; ışığı geceleri gemilere yol gösterirdi.",
-    qs:[["Where is the tower?","Kule nerede?","In the sea.",["In the sea.","In the park.","On a mountain."]],["Is it old?","Eski mi?","Yes, it is.",["Yes, it is.","No, it is new.","I don't know."]],["What did its light help?","Işığı neye yardım ederdi?","The ships.",["The ships.","The cars.","The birds."]]]}};
+    qs:[["Where is the tower?","Kule nerede?","In the sea.",["In the sea.","In the park.","On a mountain."]],["Is it old?","Eski mi?","Yes, it is.",["Yes, it is.","No, it is new.","I don't know."]],["What did its light help?","Işığı neye yardım ederdi?","The ships.",["The ships.","The cars.","The birds."]]],
+    spots:[['Giriş',"Welcome to the Maiden's Tower! People come here by boat.","Kız Kulesi'ne hoş geldin! Buraya tekneyle gelinir.",'🚪'],['Tarih köşesi',"Long, long ago, in the year 1110, people built a tower here. Later it became a lighthouse.","Çok uzun zaman önce, 1110 yılında burada bir kule yapıldı. Sonra deniz feneri oldu.",'📜'],['Efsane köşesi',"The legend: a king wanted to keep his daughter safe from a snake. But the snake hid in a basket of fruit!","Efsaneye göre bir kral, kızını yılandan korumak için onu bu kuleye koymuş. Ama yılan bir meyve sepetine saklanmış!",'🧺'],['Pencere',"Look out of the window! This is the Bosphorus. Big ships pass here every day.","Pencereden bak! Burası İstanbul Boğazı. Her gün büyük gemiler buradan geçer.",'🪟'],['Fener lambası',"This is the lighthouse lamp. At night, ships see its light.","Bu, fenerin lambası. Geceleri gemiler onun ışığını görür.",'💡'],['Seyir terası',"From the top you can see Istanbul: Üsküdar, the old city and the sea.","Tepeden İstanbul'u görürsün: Üsküdar'ı, tarihi yarımadayı ve denizi.",'🌅']]},
+   galata:{name:'Galata Kulesi',en:'Galata Tower',wiki:['Galata Tower'],pic:'🗼',type:'tower',col:0xC9B79C,
+    narEN:"This is the Galata Tower. It is a tall stone tower in Beyoğlu. It is more than 600 years old. From the top, you can see the whole city.",
+    narTR:"Burası Galata Kulesi. Beyoğlu'nda, taştan yapılmış yüksek bir kule. 600 yıldan daha eski. Tepesinden bütün şehri görebilirsin.",
+    qs:[["Is the tower tall?","Kule yüksek mi?","Yes, it is.",["Yes, it is.","No, it is small.","It is blue."]],["What is it made of?","Neyden yapılmış?","Stone.",["Stone.","Ice.","Paper."]],["What can you see from the top?","Tepeden ne görürsün?","The city.",["The city.","The moon.","My school."]]],
+    spots:[['Giriş',"Welcome to the Galata Tower! Let's go up!","Galata Kulesi'ne hoş geldin! Hadi yukarı çıkalım!",'🚪'],['Tarih köşesi',"The tower was built in the year 1348.","Kule 1348 yılında yapıldı.",'📜'],['Efsane köşesi',"The legend: a man named Hezarfen Ahmet Çelebi made wings and flew from this tower to Üsküdar!","Efsaneye göre Hezarfen Ahmet Çelebi kanatlar yapmış ve bu kuleden Üsküdar'a uçmuş!",'🪽'],['Pencere',"Look! You can see the Golden Horn. It is a long, narrow sea.","Bak! Haliç'i görebilirsin. Uzun ve dar bir deniz.",'🪟'],['Kule tepesi',"We are at the top. The wind is strong here!","En tepedeyiz. Burada rüzgâr çok güçlü!",'💨'],['Seyir balkonu',"From the balcony you can see the Bosphorus, the bridges and the mosques.","Balkondan Boğaz'ı, köprüleri ve camileri görürsün.",'🌅']]},
+   dolmabahce:{name:'Dolmabahçe Sarayı',en:'Dolmabahçe Palace',wiki:['Dolmabahçe Palace'],pic:'🏛️',type:'palace',col:0xF2EEE6,
+    narEN:"This is Dolmabahçe Palace. It is a big, white palace by the sea in Beşiktaş. Sultans lived here. It has a crystal staircase and a giant chandelier.",
+    narTR:"Burası Dolmabahçe Sarayı. Beşiktaş'ta, deniz kenarında büyük ve beyaz bir saray. Burada padişahlar yaşadı. Kristal bir merdiveni ve kocaman bir avizesi var.",
+    qs:[["What color is the palace?","Saray ne renk?","White.",["White.","Green.","Black."]],["Where is it?","Nerede?","By the sea.",["By the sea.","In the sky.","Under the ground."]],["Who lived here?","Burada kim yaşadı?","Sultans.",["Sultans.","Penguins.","Pirates."]]],
+    spots:[['Saltanat kapısı',"Welcome to the palace! This big gate is very beautiful.","Saraya hoş geldin! Bu büyük kapı çok güzel.",'🚪'],['Tarih köşesi',"The palace was built between 1843 and 1856.","Saray 1843 ile 1856 yılları arasında yapıldı.",'📜'],['Kristal merdiven',"This is the crystal staircase. It shines like glass!","Bu, kristal merdiven. Cam gibi parlıyor!",'✨'],['Büyük salon',"This is a very big hall. Look at the giant chandelier!","Burası çok büyük bir salon. Kocaman avizeye bak!",'🕯️'],['Saat kulesi',"Outside there is a clock tower. What time is it?","Dışarıda bir saat kulesi var. Saat kaç?",'🕰️'],['Deniz manzarası',"From the windows you can see the Bosphorus.","Pencerelerden Boğaz görünür.",'🌊']]},
+   rumeli:{name:'Rumeli Hisarı',en:'Rumeli Fortress',wiki:['Rumelihisarı','Rumeli Fortress'],pic:'🏰',type:'castle',col:0xB9A88C,
+    narEN:"This is Rumeli Fortress. It is a big castle with towers and walls. Sultan Mehmed built it in the year 1452, very fast, in about four months!",
+    narTR:"Burası Rumeli Hisarı. Kuleleri ve surları olan büyük bir kale. Fatih Sultan Mehmet onu 1452 yılında, yaklaşık dört ayda, çok hızlı yaptırdı!",
+    qs:[["Is it a castle?","Bu bir kale mi?","Yes, it is.",["Yes, it is.","No, it is a ship.","It is a car."]],["What does it have?","Nesi var?","Towers.",["Towers.","Wheels.","Wings."]],["Is it old?","Eski mi?","Yes, it is.",["Yes, it is.","No, it is new.","It is a toy."]]],
+    spots:[['Kale kapısı',"Welcome to the fortress! The walls are very thick.","Hisara hoş geldin! Surlar çok kalın.",'🚪'],['Tarih köşesi',"It was built in 1452, one year before the conquest of Istanbul.","1452'de, İstanbul'un fethinden bir yıl önce yapıldı.",'📜'],['Kule içi',"This is inside a big tower. Soldiers watched the sea from here.","Burası büyük bir kulenin içi. Askerler buradan denizi izlerdi.",'🛡️'],['Mazgal',"Look through this small window. It is called an arrow slit.","Bu küçük pencereden bak. Buna mazgal denir.",'🪟'],['Burç',"We are on the tower top. Wave to the ships!","Burcun tepesindeyiz. Gemilere el salla!",'👋'],['Karşı kıyı',"Across the sea you can see Anadolu Fortress in Asia.","Denizin karşısında, Asya'da Anadolu Hisarı'nı görürsün.",'🌅']]},
+   anadolu:{name:'Anadolu Hisarı',en:'Anadolu Fortress',wiki:['Anadoluhisarı','Anadolu Fortress'],pic:'🏰',type:'castle',col:0xB9A88C,
+    narEN:"This is Anadolu Fortress. It is a small castle on the Asian side of the Bosphorus. It is more than 600 years old.",
+    narTR:"Burası Anadolu Hisarı. Boğaz'ın Asya yakasında küçük bir kale. 600 yıldan daha eski.",
+    qs:[["Is it big or small?","Büyük mü küçük mü?","It is small.",["It is small.","It is a whale.","It is green."]],["Which side is it on?","Hangi yakada?","Asia.",["Asia.","Europe.","The moon."]],["Is it a castle?","Bu bir kale mi?","Yes, it is.",["Yes, it is.","No, it is a bus.","It is a cake."]]],
+    spots:[['Kale kapısı',"Welcome to Anadolu Fortress!","Anadolu Hisarı'na hoş geldin!",'🚪'],['Tarih köşesi',"Sultan Bayezid built this fortress about 1394.","Bu hisarı yaklaşık 1394 yılında Yıldırım Bayezid yaptırdı.",'📜'],['Kule içi',"Inside the tower it is cool and dark.","Kulenin içi serin ve karanlık.",'🛡️'],['Mazgal',"Look out! You can see small boats.","Dışarı bak! Küçük tekneleri görebilirsin.",'🪟'],['Burç',"From the top you can see Rumeli Fortress across the sea.","Tepeden denizin karşısındaki Rumeli Hisarı'nı görürsün.",'👋'],['Göksu deresi',"A small river comes into the sea here.","Burada küçük bir dere denize karışır.",'🌊']]},
+   tahtakale:{name:'Tahtakale Çarşısı',en:'Tahtakale Market',wiki:['Tahtakale','Eminönü'],pic:'🛍️',type:'bazaar',col:0xE3B98F,
+    narEN:"This is Tahtakale, an old market near Eminönü. There are many small shops. People buy coffee, spices, toys and many other things.",
+    narTR:"Burası Tahtakale, Eminönü'nün yanında eski bir çarşı. Bir sürü küçük dükkân var. İnsanlar kahve, baharat, oyuncak ve daha birçok şey alır.",
+    qs:[["What is Tahtakale?","Tahtakale nedir?","A market.",["A market.","A ship.","A lake."]],["What can you buy?","Ne alabilirsin?","Coffee.",["Coffee.","A cloud.","A planet."]],["Are there many shops?","Çok dükkân var mı?","Yes, there are.",["Yes, there are.","No, there aren't.","I am a cat."]]],
+    spots:[['Kahveci',"Hello! Can I have some coffee, please?","Merhaba! Biraz kahve alabilir miyim, lütfen?",'☕'],['Baharatçı',"These are spices. They smell good! How much is it?","Bunlar baharat. Güzel kokuyor! Bu ne kadar?",'🌶️'],['Oyuncakçı',"Look at the toys! I want a red ball, please.","Oyuncaklara bak! Kırmızı bir top istiyorum, lütfen.",'🧸'],['Simitçi',"One simit, please. Thank you!","Bir simit, lütfen. Teşekkürler!",'🥯'],['Tarih köşesi',"This market is hundreds of years old.","Bu çarşı yüzlerce yıllık.",'📜'],['Kalabalık',"It is very crowded! Hold my hand.","Çok kalabalık! Elimi tut.",'🤝']]},
+   haydarpasa:{name:'Haydarpaşa Garı',en:'Haydarpaşa Station',wiki:['Haydarpaşa railway station'],pic:'🚉',type:'station',col:0xC98B6B,
+    narEN:"This is Haydarpaşa Station in Kadıköy. It is a big train station by the sea. It was built more than 100 years ago.",
+    narTR:"Burası Kadıköy'deki Haydarpaşa Garı. Deniz kenarında büyük bir tren istasyonu. 100 yıldan daha önce yapıldı.",
+    qs:[["What is it?","Burası ne?","A train station.",["A train station.","A zoo.","A school."]],["Where is it?","Nerede?","By the sea.",["By the sea.","In a forest.","On the moon."]],["Is it old?","Eski mi?","Yes, it is.",["Yes, it is.","No, it is new.","It is a cat."]]],
+    spots:[['Giriş',"Welcome to the station! Do you have a ticket?","İstasyona hoş geldin! Biletin var mı?",'🎫'],['Tarih köşesi',"The station was built between 1906 and 1908.","Gar 1906 ile 1908 yılları arasında yapıldı.",'📜'],['Peron',"This is the platform. The train is coming!","Burası peron. Tren geliyor!",'🚆'],['Saat',"Look at the big clock. What time is it?","Büyük saate bak. Saat kaç?",'🕰️'],['Kule',"The station has two towers like a castle.","Garın kale gibi iki kulesi var.",'🏰'],['İskele',"The ferry stops right in front of the station.","Vapur garın tam önünde durur.",'⛴️']]},
+   sile:{name:'Şile Feneri',en:'Şile Lighthouse',wiki:['Şile Lighthouse','Şile'],pic:'🗼',type:'lighthouse',col:0xFFFFFF,
+    narEN:"This is the Şile Lighthouse, by the Black Sea. It was built in the year 1859. At night its light helps the ships.",
+    narTR:"Burası Şile Feneri, Karadeniz kıyısında. 1859 yılında yapıldı. Geceleri ışığı gemilere yardım eder.",
+    qs:[["What is it?","Bu ne?","A lighthouse.",["A lighthouse.","A bakery.","A bus."]],["Which sea is it near?","Hangi denizin yanında?","The Black Sea.",["The Black Sea.","The Red Lake.","The desert."]],["When does it shine?","Ne zaman ışık verir?","At night.",["At night.","Never.","At lunch."]]],
+    spots:[['Giriş',"Welcome to the lighthouse!","Fenere hoş geldin!",'🚪'],['Tarih köşesi',"It was built in 1859.","1859'da yapıldı.",'📜'],['Merdiven',"There are many stairs. Let's count: one, two, three!","Çok merdiven var. Sayalım: bir, iki, üç!",'🪜'],['Pencere',"Look! The Black Sea has big waves.","Bak! Karadeniz'in büyük dalgaları var.",'🌊'],['Fener lambası',"This is the lamp. It turns and shines.","Bu, lamba. Döner ve parlar.",'💡'],['Balkon',"From the balcony you can see the beach of Şile.","Balkondan Şile plajını görürsün.",'🏖️']]},
+   loti:{name:'Pierre Loti Tepesi',en:'Pierre Loti Hill',wiki:['Pierre Loti Hill','Eyüpsultan'],pic:'⛰️',type:'hill',col:0x8FB87A,
+    narEN:"This is Pierre Loti Hill in Eyüpsultan. From here you can see the Golden Horn. Pierre Loti was a French writer who loved this place.",
+    narTR:"Burası Eyüpsultan'daki Pierre Loti Tepesi. Buradan Haliç'i görebilirsin. Pierre Loti, burayı çok seven Fransız bir yazardı.",
+    qs:[["What can you see?","Ne görebilirsin?","The Golden Horn.",["The Golden Horn.","A volcano.","Snow monsters."]],["Who was Pierre Loti?","Pierre Loti kimdi?","A writer.",["A writer.","A pilot.","A cat."]],["Is it a hill?","Burası tepe mi?","Yes, it is.",["Yes, it is.","No, it is a cave.","It is a boat."]]],
+    spots:[['Teleferik',"You can come up here by cable car!","Buraya teleferikle çıkabilirsin!",'🚡'],['Kahve evi',"Can I have some tea, please?","Bir çay alabilir miyim, lütfen?",'🍵'],['Dürbün',"Look through the telescope. I can see boats!","Dürbünden bak. Tekneleri görüyorum!",'🔭'],['Manzara',"The Golden Horn is a long, narrow sea.","Haliç uzun ve dar bir deniz.",'🌅'],['Yazar köşesi',"Pierre Loti wrote books about Istanbul.","Pierre Loti İstanbul hakkında kitaplar yazdı.",'📚'],['Bank',"Let's sit and rest. What a beautiful view!","Oturup dinlenelim. Ne güzel bir manzara!",'🪑']]},
+   buyukada:{name:'Büyükada',en:'Büyükada Island',wiki:['Büyükada'],pic:'🏝️',type:'island',col:0xF3E2B0,
+    narEN:"This is Büyükada, the biggest of the Princes' Islands. There are no cars here. People walk or ride bicycles.",
+    narTR:"Burası Büyükada, Adaların en büyüğü. Burada araba yok. İnsanlar yürür ya da bisiklete biner.",
+    qs:[["Are there cars?","Araba var mı?","No, there aren't.",["No, there aren't.","Yes, many.","They fly."]],["How do people travel?","İnsanlar nasıl gezer?","By bicycle.",["By bicycle.","By rocket.","By elephant."]],["Is it an island?","Burası ada mı?","Yes, it is.",["Yes, it is.","No, it is a desert.","It is a bus."]]],
+    spots:[['İskele',"The ferry brings us to the island.","Vapur bizi adaya getirir.",'⛴️'],['Bisiklet',"Let's ride a bicycle! Be careful!","Hadi bisiklete binelim! Dikkatli ol!",'🚲'],['Köşk',"Look at the old wooden houses. They are very pretty.","Eski ahşap köşklere bak. Çok güzeller.",'🏡'],['Çam ağaçları',"There are many pine trees. The air is fresh.","Bir sürü çam ağacı var. Hava temiz.",'🌲'],['Dondurmacı',"Can I have an ice cream, please?","Bir dondurma alabilir miyim, lütfen?",'🍦'],['Sahil',"Listen to the sea. Can you hear the seagulls?","Denizi dinle. Martıları duyuyor musun?",'🐦']]}};
+  const DLMK={uskudar:'kizkulesi',beyoglu:'galata',besiktas:'dolmabahce',sariyer:'rumeli',beykoz:'anadolu',fatih:'tahtakale',kadikoy:'haydarpasa',sile:'sile',eyupsultan:'loti',adalar:'buyukada'};
   function lmInfo(o){paused=true;jx=jy=0;const pn=$('panel');pn.style.display='block';
     pn.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center"><div style="font-size:40px;line-height:1">${o.pic||'🏛️'}</div><div class="small" style="font-weight:800;color:#7B61FF">${esc(o.title)}</div>
       <div style="font-size:19px;font-weight:800;line-height:1.25">🇬🇧 ${esc(o.en)}</div><div style="font-size:16px;line-height:1.3">🇹🇷 ${esc(o.tr)}</div>
       <div class="g2" style="width:100%"><button class="btn b-white" id="iL" style="min-height:46px;font-size:15px">🔊 Tekrar dinle</button><button class="btn b-green" id="iX" style="min-height:46px;font-size:15px">Tamam</button></div></div>`;
     const play=()=>speak([{t:o.en,l:'en-US',r:0.85},{t:o.tr,l:'tr-TR'}]);play();pn.querySelector('#iL').onclick=play;pn.querySelector('#iX').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}pn.style.display='none';paused=false}}
-  async function lmPhoto(el,title){
-    try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')));if(!r.ok)throw 0;const j=await r.json(),th=j.thumbnail||j.originalimage,og=j.originalimage||j.thumbnail;if(!th)throw 0;
-      el.innerHTML=`<img src="${th.source}" alt="${esc(title)}" style="width:100%;max-height:190px;object-fit:cover;border-radius:14px;display:block"><div id="phC" class="small" style="font-size:11px;color:#4A5468;margin-top:2px">📷 Gerçek fotoğraf · Wikimedia Commons</div>`;
-      const fn=decodeURIComponent(og.source.split('/').pop());const m=await (await fetch('https://commons.wikimedia.org/w/api.php?action=query&titles=File:'+encodeURIComponent(fn)+'&prop=imageinfo&iiprop=extmetadata&format=json&origin=*')).json();
-      const pg=Object.values(m.query.pages)[0],md=pg.imageinfo&&pg.imageinfo[0].extmetadata||{},strip=h=>String(h||'').replace(/<[^>]*>/g,'').trim();
-      const a=strip(md.Artist&&md.Artist.value),l=strip(md.LicenseShortName&&md.LicenseShortName.value),c=el.querySelector('#phC');if(c)c.textContent='📷 Fotoğraf: '+(a||'Wikimedia Commons')+(l?' · '+l:'')+' · Wikimedia Commons'}
-    catch(e){el.innerHTML=`<div style="height:150px;border-radius:14px;background:linear-gradient(#FFB36B,#FF7E5F 55%,#3B6EA8 55%);display:flex;align-items:flex-end;justify-content:center;color:#fff;font-weight:800;padding:6px">🗼 ${esc(title)}</div><div class="small" style="font-size:11px">Fotoğraf için internet gerekli</div>`}}
+  async function lmPhoto(el,titles,fallName){
+    for(const title of titles){try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')));if(!r.ok)continue;const j=await r.json(),th=j.thumbnail||j.originalimage,og=j.originalimage||j.thumbnail;if(!th)continue;
+      el.innerHTML=`<img src="${th.source}" alt="${esc(fallName)}" style="width:100%;max-height:190px;object-fit:cover;border-radius:14px;display:block"><div id="phC" class="small" style="font-size:11px;color:#4A5468;margin-top:2px">📷 Gerçek fotoğraf · Wikimedia Commons</div>`;
+      try{const fn=decodeURIComponent(og.source.split('/').pop());const m=await (await fetch('https://commons.wikimedia.org/w/api.php?action=query&titles=File:'+encodeURIComponent(fn)+'&prop=imageinfo&iiprop=extmetadata&format=json&origin=*')).json();
+        const pg=Object.values(m.query.pages)[0],md=pg.imageinfo&&pg.imageinfo[0].extmetadata||{},strip=h=>String(h||'').replace(/<[^>]*>/g,'').trim();
+        const a=strip(md.Artist&&md.Artist.value),l=strip(md.LicenseShortName&&md.LicenseShortName.value),c=el.querySelector('#phC');if(c)c.textContent='📷 Fotoğraf: '+(a||'Wikimedia Commons')+(l?' · '+l:'')+' · Wikimedia Commons'}catch(e){}
+      return}catch(e){}}
+    el.innerHTML=`<div style="height:150px;border-radius:14px;background:linear-gradient(#FFB36B,#FF7E5F 55%,#3B6EA8 55%);display:flex;align-items:flex-end;justify-content:center;color:#fff;font-weight:800;padding:6px">${esc(fallName)}</div><div class="small" style="font-size:11px">Fotoğraf için internet gerekli</div>`}
   function lmPanel(k){const L=LMD[k];paused=true;jx=jy=0;const pn=$('panel');pn.style.display='block';S.badges=S.badges||[];
     pn.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px"><div id="lmP"><div style="height:150px;border-radius:14px;background:#E6EEF7"></div></div>
       <div style="font-size:24px;font-weight:800;line-height:1.1">${esc(L.name)} · <span style="color:#2F7FE0">${esc(L.en)}</span></div>
       <div style="font-size:11px;font-weight:800;color:#7B61FF">🇬🇧 ÖNCE İNGİLİZCE</div><div style="font-size:16px;line-height:1.3">${esc(L.narEN)}</div>
       <div style="font-size:11px;font-weight:800;color:#FF6B5B">🇹🇷 SONRA TÜRKÇE</div><div style="font-size:15px;line-height:1.3">${esc(L.narTR)}</div>
       <div class="g2"><button class="btn b-white" id="lL" style="min-height:46px;font-size:15px">🔊 Dinle</button><button class="btn b-white" id="lS" style="min-height:46px;font-size:15px">🐢 Yavaş</button></div>
-      <button class="btn b-violet" id="lQ">❓ Kısa sorular${S.badges.includes(k)?' ✓':''}</button><button class="btn b-green" id="lI">🚪 İçeri gir</button><button class="btn b-white" id="lX" style="min-height:44px;font-size:15px">Kapat</button></div>`;
-    lmPhoto(pn.querySelector('#lmP'),L.wiki);const play=r=>speak([{t:L.narEN,l:'en-US',r:r||0.85},{t:L.narTR,l:'tr-TR'}]);play();
+      <button class="btn b-violet" id="lQ">❓ Kısa sorular${S.badges.includes(k)?' ✓':''}</button>${L.outdoor?'':'<button class="btn b-green" id="lI">🚪 İçeri gir</button>'}<button class="btn b-white" id="lX" style="min-height:44px;font-size:15px">Kapat</button></div>`;
+    lmPhoto(pn.querySelector('#lmP'),L.wiki,L.pic+' '+L.name);const play=r=>speak([{t:L.narEN,l:'en-US',r:r||0.85},{t:L.narTR,l:'tr-TR'}]);play();
     const close=()=>{try{speechSynthesis.cancel()}catch(e){}pn.style.display='none';paused=false};
     pn.querySelector('#lL').onclick=()=>play();pn.querySelector('#lS').onclick=()=>play(0.6);pn.querySelector('#lX').onclick=close;
-    pn.querySelector('#lI').onclick=()=>{close();goInside()};pn.querySelector('#lQ').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}lmQuiz(k,0,0)}}
+    const bi=pn.querySelector('#lI');if(bi)bi.onclick=()=>{close();goInside()};pn.querySelector('#lQ').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}lmQuiz(k,0,0)}}
   function lmQuiz(k,i,got){const L=LMD[k],pn=$('panel');paused=true;pn.style.display='block';
     if(i>=L.qs.length){S.badges=S.badges||[];const first=!S.badges.includes(k);if(first)S.badges.push(k);const bonus=first?20:5;nCoins+=bonus;save();hud();
-      pn.innerHTML=`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div style="font-size:50px">🏅</div><b style="font-size:24px">${esc(L.name)} rozeti!</b><div>${got}/${L.qs.length} doğru · +${bonus} balık</div><button class="btn b-green" id="qI">🚪 İçeri gir</button><button class="btn b-white" id="qX" style="min-height:44px;font-size:15px">Kapat</button></div>`;
+      pn.innerHTML=`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div style="font-size:50px">🏅</div><b style="font-size:24px">${esc(L.name)} rozeti!</b><div>${got}/${L.qs.length} doğru · +${bonus} balık · Rozetlerin: ${S.badges.length}</div>${L.outdoor?'':'<button class="btn b-green" id="qI">🚪 İçeri gir</button>'}<button class="btn b-white" id="qX" style="min-height:44px;font-size:15px">Kapat</button></div>`;
       speak([{t:'Great job! You got a badge!',l:'en-US'},{t:L.name+' rozetini kazandın!',l:'tr-TR'}]);sparkle(P.x,P.y+1.5,P.z,0xFFC93C);
-      pn.querySelector('#qI').onclick=()=>{pn.style.display='none';paused=false;goInside()};pn.querySelector('#qX').onclick=()=>{pn.style.display='none';paused=false};return}
+      const qi=pn.querySelector('#qI');if(qi)qi.onclick=()=>{pn.style.display='none';paused=false;goInside()};pn.querySelector('#qX').onclick=()=>{pn.style.display='none';paused=false};return}
     const [q,qt,ans,ch]=L.qs[i],opts=ch.slice().sort(()=>Math.random()-0.5);
     pn.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;text-align:center"><div class="small" style="font-weight:800;color:#7B61FF">KISA SORU · ${i+1}/${L.qs.length}</div><div style="font-size:26px;font-weight:800">${esc(q)}</div><div class="small">${esc(qt)}</div>
       ${opts.map(o=>`<button class="btn b-white qo" data-o="${esc(o)}" style="min-height:52px;font-size:18px">${esc(o)}</button>`).join('')}<div id="qR" class="small" style="min-height:20px;font-weight:800"></div></div>`;
@@ -1806,41 +1855,61 @@ function startAdv(LV,PTY,D){
     pn.querySelectorAll('.qo').forEach(b=>b.onclick=()=>{if(b.dataset.o===ans){sfx(660,990,0.12,'triangle',0.06);
       wordPanel({pic:'🗣️',title:'Doğru! Şimdi cevabı söyle:',word:ans,tr:'Soru: '+qt,say:'Doğru! Şimdi cevabı söyle:',skip:'Geç',onOk:()=>{nCoins+=5;hud();lmQuiz(k,i+1,got+(miss?0:1))},onSkip:()=>lmQuiz(k,i+1,got)})}
       else{miss++;b.style.background='#FFE4E0';pn.querySelector('#qR').textContent='Bir daha düşün! Try again!';sfx(300,200,0.12,'sine',0.05)}})}
-  function goInside(){if(!LMX)return;outPos={x:P.x,y:P.y,z:P.z};inside=true;Object.assign(P,{x:LMX.ix,y:LMX.iy+0.3,z:LMX.iz-3,vx:0,vy:0,vz:0});Object.assign(spawn,{x:P.x,y:P.y,z:P.z});
-    toast('🚪 Kız Kulesi’nin içindesin! Bilgi noktalarına git, merdivenden çık.',3.5);speak([{t:"Welcome inside the Maiden's Tower!",l:'en-US'},{t:'Kız Kulesi’nin içine hoş geldin! Merdivenlerden yukarı çık.',l:'tr-TR'}])}
-  function goOutside(){if(!outPos)return;inside=false;Object.assign(P,{x:LMX.dx,y:LMX.dy+0.3,z:LMX.dz-2.5,vx:0,vy:0,vz:0});Object.assign(spawn,{x:P.x,y:P.y,z:P.z});toast('Dışarıdasın. İskeleden kıyıya yürüyebilirsin.',2.5)}
-  if(DIST==='uskudar'&&TPL==='sahil'){const cx=30,cz=49;
+  function goInside(){if(!LMX||!LMX.ix)return;outPos={x:P.x,y:P.y,z:P.z};inside=true;Object.assign(P,{x:LMX.ix,y:LMX.iy+0.3,z:LMX.iz-3,vx:0,vy:0,vz:0});Object.assign(spawn,{x:P.x,y:P.y,z:P.z});
+    const L=LMD[LMK];toast('🚪 '+L.name+' içindesin! Bilgi noktalarına git, merdivenden çık.',3.5);speak([{t:'Welcome inside the '+L.en+'!',l:'en-US'},{t:L.name+' içine hoş geldin! Merdivenlerden yukarı çık.',l:'tr-TR'}])}
+  function goOutside(){if(!outPos)return;inside=false;Object.assign(P,{x:LMX.dx,y:LMX.dy+0.3,z:LMX.dz-2.5,vx:0,vy:0,vz:0});Object.assign(spawn,{x:P.x,y:P.y,z:P.z});toast('Dışarıdasın.',2)}
+  function buildInterior(k){const L=LMD[k],IX=300,IZ=300,IY=0,wc=L.type==='castle'?0xA89A80:L.type==='palace'?0xF7F1E3:L.type==='station'?0xD9B08C:0xF4EFE6,fc=L.type==='palace'?0xD9C38A:0xC9A27A;
+    const glass=(x,y,z,w,h,d)=>{const m=new T3.Mesh(BOX(w,h,d),MB(wc,0.3));m.position.set(x,y,z);m.material.depthWrite=false;scene.add(m);solid(x,z,w,d,y+h/2,y-h/2)};
+    plat(IX,IZ,12,10,IY+0.25,fc,0.5);plat(IX,IZ+1,12,8,4.4,fc,0.3);plat(IX,IZ-0.5,12,6.6,8.6,fc,0.3);
+    glass(IX-6.2,4.3,IZ,0.4,8.6,10.4);glass(IX+6.2,4.3,IZ,0.4,8.6,10.4);glass(IX,4.3,IZ+5.2,12.8,8.6,0.4);glass(IX,4.3,IZ-5.2,12.8,8.6,0.4);
+    glass(IX-6.2,9.1,IZ-0.5,0.3,1,6.6);glass(IX+6.2,9.1,IZ-0.5,0.3,1,6.6);glass(IX,9.1,IZ-3.9,12.6,1,0.3);
+    for(let i=0;i<8;i++)plat(IX-3.6+i*1,IZ-4.25,1,1.5,0.25+(i+1)*0.52,L.type==='palace'?0xBFE9FF:0xA0703F,0.3);
+    for(let i=0;i<8;i++)plat(IX+3.6-i*1,IZ+4.25,1,1.5,4.4+(i+1)*0.53,L.type==='palace'?0xBFE9FF:0xA0703F,0.3);
+    [[-5.8,2],[5.8,-1],[-5.8,-2]].forEach(([dx,dz])=>add(mesh(BOX(0.1,1.4,1.8),0x4FA3E0,IX+dx,6.2,IZ+dz)));
+    const top=new T3.Mesh(SPH(0.75,12,10),new TM({color:L.type==='palace'?0xFFF4C2:0xFFE27A,emissive:L.type==='lighthouse'||k==='kizkulesi'?0xFFB800:0x6B5200}));top.position.set(IX,10.3,IZ-0.5);scene.add(top);add(mesh(CYL(0.6,0.8,1.2,10),0x7D8794,IX,9.2,IZ-0.5));
+    if(L.type==='palace'){const ch=new T3.Mesh(SPH(1,12,10),new TM({color:0xFFF4C2,emissive:0x8A7A30}));ch.position.set(IX,3.3,IZ);ch.scale.set(1,0.6,1);scene.add(ch)}
+    add(mesh(BOX(1.4,0.8,0.8),0x8A5A2B,IX-4,4.8,IZ));add(mesh(BOX(1.6,0.9,0.9),0x8A5A2B,IX+3,0.7,IZ+3.6));add(mesh(BOX(1,0.7,0.06),0xFFF4D6,IX+3,1.5,IZ+3.95));
+    const slots=[[-4,0.25,-3],[3,0.25,2.4],[-4,4.4,0],[4.6,4.4,-1],[1.4,8.6,-0.5],[4.4,8.6,-3]];
+    L.spots.forEach((sp,i)=>{const s=slots[i];if(s)lmSpots.push({lm:'spot',x:IX+s[0],z:IZ+s[2],y:s[1],r:1.9,name:sp[0],btn:'Bak',en:sp[1],tr:sp[2],pic:sp[3]})});
+    lmSpots.push({lm:'out',x:IX-4.6,z:IZ+3.6,y:0.25,r:1.6,name:'Çıkış kapısı',btn:'Çık'});add(mesh(BOX(1.4,2.2,0.1),0x5A3E26,IX-4.6,1.35,IZ+4.95));
+    return {ix:IX,iy:IY+0.25,iz:IZ}}
+  function buildExterior(k,cx,cz,y){const L=LMD[k],c=L.col,g=y;let door=[cx,cz-6.2,g],lampM=null;
+    if(L.type==='tower'||L.type==='lighthouse'){const h=L.type==='tower'?14:12,band=L.type==='lighthouse';
+      for(let i=0;i<(band?6:1);i++)add(mesh(CYL(2.6,3,band?h/6:h,16),band?(i%2?0xE63946:0xFFFFFF):c,cx,g+(band?h/12+i*h/6:h/2),cz));solid(cx,cz,5,5,g+h,g);
+      add(mesh(CYL(3.4,3.4,0.4,16),0x6B5E4E,cx,g+h-2,cz));add(mesh(new T3.ConeGeometry(2.8,3.4,16),L.type==='tower'?0x5C6B7A:0xE63946,cx,g+h+1.7,cz));
+      lampM=new T3.Mesh(SPH(0.6,10,8),new TM({color:0xFFE27A,emissive:0xFFB800}));lampM.position.set(cx,g+h+0.3,cz);scene.add(lampM);add(mesh(BOX(1.3,2.2,0.2),0x5A3E26,cx,g+1.1,cz-2.8));door=[cx,cz-4.4,g]}
+    else if(L.type==='palace'){add(mesh(BOX(15,5,6),c,cx,g+2.5,cz+2));solid(cx,cz+2,15,6,g+5,g);for(let i=-6;i<=6;i+=2)add(mesh(CYL(0.25,0.25,5,8),0xE8E0CC,cx+i,g+2.5,cz-1.2));
+      add(mesh(BOX(15.6,0.6,6.6),0xD9C38A,cx,g+5.3,cz+2));add(mesh(BOX(3.4,7,1.2),0xF7F1E3,cx,g+3.5,cz-1.6));add(mesh(new T3.ConeGeometry(1.4,1.6,4),0xD9C38A,cx,g+7.8,cz-1.6));add(mesh(BOX(1.4,2.6,0.2),0x8A5A2B,cx,g+1.3,cz-2.3));
+      add(mesh(BOX(1.2,6,1.2),0xF7F1E3,cx+6.5,g+3,cz-5.5));add(mesh(SPH(0.5,10,8),0xFFFFFF,cx+6.5,g+5.5,cz-6.15));door=[cx,cz-4,g]}
+    else if(L.type==='castle'){const wall=(x,z,w,d)=>{add(mesh(BOX(w,4,d),c,x,g+2,z));solid(x,z,w,d,g+4,g)};wall(cx,cz+6,13,1.2);wall(cx-6.4,cz+1,1.2,10);wall(cx+6.4,cz+1,1.2,10);
+      [[-6.4,6],[6.4,6],[-6.4,-4],[6.4,-4]].forEach(([a,b])=>{add(mesh(CYL(1.8,2,7,12),c,cx+a,g+3.5,cz+b));solid(cx+a,cz+b,3.4,3.4,g+7,g);add(mesh(new T3.ConeGeometry(2.1,2.4,12),0x7D8794,cx+a,g+8.2,cz+b))});
+      add(mesh(BOX(4,4,1.2),c,cx-3.8,g+2,cz-4));add(mesh(BOX(4,4,1.2),c,cx+3.8,g+2,cz-4));solid(cx-3.8,cz-4,4,1.2,g+4,g);solid(cx+3.8,cz-4,4,1.2,g+4,g);for(let i=-6;i<=6;i+=1.6)add(mesh(BOX(0.6,0.6,0.6),c,cx+i,g+4.3,cz+6));door=[cx,cz-6,g]}
+    else if(L.type==='station'){add(mesh(BOX(14,6,6),c,cx,g+3,cz+2));solid(cx,cz+2,14,6,g+6,g);[-6,6].forEach(o=>{add(mesh(BOX(2.4,9,2.4),c,cx+o,g+4.5,cz-0.4));add(mesh(new T3.ConeGeometry(1.8,2.6,4),0x5C6B7A,cx+o,g+10.3,cz-0.4))});
+      add(mesh(new T3.ConeGeometry(5,2.4,4),0x5C6B7A,cx,g+7.2,cz+2));add(mesh(CYL(0.9,0.9,0.2,16),0xFFFFFF,cx,g+5,cz-1.05));add(mesh(BOX(2,3,0.2),0x5A3E26,cx,g+1.5,cz-1.05));door=[cx,cz-3.2,g]}
+    else if(L.type==='bazaar'){const cols=[0xE63946,0xFFC93C,0x2BB673,0x2F7FE0,0xFF8A3D,0x7B61FF];for(let i=0;i<6;i++){const x=cx-7+i*2.8;add(mesh(BOX(2.4,2.6,2.4),0xE9DCC6,x,g+1.3,cz+3));const aw=mesh(BOX(2.6,0.15,1.4),cols[i],x,g+2.7,cz+1.4);aw.rotation.x=0.35;add(aw);add(mesh(BOX(2,0.8,0.8),0x8A5A2B,x,g+0.4,cz+1.2));solid(x,cz+3,2.4,2.4,g+2.6,g)}
+      L.outdoor=true;L.spots.forEach((sp,i)=>lmSpots.push({lm:'spot',x:cx-7+i*2.8,z:cz,y:g,r:1.5,name:sp[0],btn:'Bak',en:sp[1],tr:sp[2],pic:sp[3]}));door=[cx,cz-4,g]}
+    else if(L.type==='hill'){plat(cx,cz+2,14,10,g+1.2,0x8FB87A,1);for(let i=0;i<3;i++){add(mesh(CYL(0.7,0.7,0.1,12),0xFFFFFF,cx-4+i*4,g+2,cz+3));add(mesh(CYL(0.08,0.08,0.8,6),0x555555,cx-4+i*4,g+1.6,cz+3))}add(mesh(CYL(0.15,0.15,1.2,6),0x333333,cx+5,g+1.8,cz-1));add(mesh(BOX(0.8,0.4,0.4),0x333333,cx+5,g+2.5,cz-1));
+      add(mesh(BOX(4,0.4,0.6),0x5A3E26,cx,g+1.6,cz-1.8));L.outdoor=true;L.spots.forEach((sp,i)=>lmSpots.push({lm:'spot',x:cx-5+(i%3)*5,z:cz+(i<3?-1:4),y:g+1.2,r:1.8,name:sp[0],btn:'Bak',en:sp[1],tr:sp[2],pic:sp[3]}));door=[cx,cz-4.5,g]}
+    else if(L.type==='island'){add(mesh(BOX(6,4,5),0xFFFFFF,cx-4,g+2,cz+3));add(mesh(new T3.ConeGeometry(4.4,2,4),0xC94A3A,cx-4,g+5,cz+3));solid(cx-4,cz+3,6,5,g+4,g);for(let i=0;i<4;i++){const b=new T3.Group();b.add(mesh(new T3.TorusGeometry(0.4,0.06,6,12),0x333333,-0.5,0.45,0));b.add(mesh(new T3.TorusGeometry(0.4,0.06,6,12),0x333333,0.5,0.45,0));b.add(mesh(BOX(1,0.08,0.08),0xE63946,0,0.7,0));b.position.set(cx+2+i*1.2,g,cz-1);scene.add(b)}
+      L.outdoor=true;L.spots.forEach((sp,i)=>lmSpots.push({lm:'spot',x:cx-5+(i%3)*5,z:cz+(i<3?-2:5),y:g,r:1.8,name:sp[0],btn:'Bak',en:sp[1],tr:sp[2],pic:sp[3]}));door=[cx,cz-5,g]}
+    return {door,lampM}}
+  LMK=DLMK[DIST]||null;if(LMK==='tahtakale'&&FIN)LMK=null;
+  if(LMK==='kizkulesi'&&TPL==='sahil'){const cx=30,cz=49;
     plat(cx,39,3,10,0.6,0xA0703F,0.5);for(let z=34;z<=44;z+=3)[-1.4,1.4].forEach(o=>add(mesh(CYL(0.15,0.15,1.6,6),0x5A3E26,cx+o,-0.2,z)));
     plat(cx,cz,12,10,0.8,0x8C8272,1.6);[[-5,-4],[5,-4],[-5.5,3],[5.5,4]].forEach(([a,b])=>add(mesh(SPH(0.9,7,5),0x6E6658,cx+a,0.4,cz+b)));
     const W=0xF4EFE6;add(mesh(BOX(7,3.4,5),W,cx,0.8+1.7,cz+1));solid(cx,cz+1,7,5,4.2,0.8);
     add(mesh(BOX(1.2,2,0.1),0x5A3E26,cx,1.8,cz-1.55));[-2.4,2.4].forEach(o=>add(mesh(BOX(0.8,1,0.1),0x4FA3E0,cx+o,2.6,cz-1.55)));
     add(mesh(BOX(2.8,6.4,2.8),W,cx,4.2+3.2,cz+1.4));solid(cx,cz+1.4,2.8,2.8,10.6,4.2);[0,1,2].forEach(i=>add(mesh(BOX(0.5,0.8,0.1),0x4FA3E0,cx,5.4+i*1.6,cz-0.02)));
     const roof=mesh(new T3.ConeGeometry(2.1,2.2,4),0x7D8794,cx,11.7,cz+1.4);roof.rotation.y=Math.PI/4;add(roof);add(mesh(CYL(0.05,0.05,1.4,6),0x555555,cx,13.4,cz+1.4));
-    const lt=add(mesh(BOX(1.2,1.4,1.2),0xFFFFFF,cx+2.8,4.2+0.7,cz-0.6));const lamp=new T3.Mesh(SPH(0.4,10,8),new TM({color:0xFFE27A,emissive:0xFFB800}));lamp.position.set(cx+2.8,5.8,cz-0.6);scene.add(lamp);
-    const IX=300,IZ=300,IY=0;LMX={ix:IX,iy:IY+0.25,iz:IZ,dx:cx,dy:0.8,dz:cz-1.4,lamp};
-    lmSpots.push({lm:'door',x:cx,z:cz-2.6,y:0.8,r:2.6,name:'Kız Kulesi',btn:'Gez'});
-    /* iç mekân: 3 kat */const glass=(x,y,z,w,h,d)=>{const m=new T3.Mesh(BOX(w,h,d),MB(0xF4EFE6,0.28));m.position.set(x,y,z);m.material.depthWrite=false;scene.add(m);solid(x,z,w,d,y+h/2,y-h/2)};
-    plat(IX,IZ,12,10,IY+0.25,0xC9A27A,0.5);plat(IX,IZ+1,12,8,4.4,0xB8916A,0.3);plat(IX,IZ-0.5,12,6.6,8.6,0xB8916A,0.3);
-    glass(IX-6.2,4.3,IZ,0.4,8.6,10.4);glass(IX+6.2,4.3,IZ,0.4,8.6,10.4);glass(IX,4.3,IZ+5.2,12.8,8.6,0.4);glass(IX,4.3,IZ-5.2,12.8,8.6,0.4);
-    [[-6.2,IZ-0.5,0.3,6.6],[6.2,IZ-0.5,0.3,6.6]].forEach(([dx,z,w,d])=>glass(IX+dx,9.1,z,w,1,d));glass(IX,9.1,IZ-3.9,12.6,1,0.3);
-    for(let i=0;i<8;i++)plat(IX-3.6+i*1,IZ-4.25,1,1.5,0.25+(i+1)*0.52,0xA0703F,0.3);
-    for(let i=0;i<8;i++)plat(IX+3.6-i*1,IZ+4.25,1,1.5,4.4+(i+1)*0.53,0xA0703F,0.3);
-    [[-5.8,2],[5.8,-1],[-5.8,-2]].forEach(([dx,dz])=>add(mesh(BOX(0.1,1.4,1.8),0x4FA3E0,IX+dx,6.2,IZ+dz)));
-    add(mesh(CYL(0.6,0.8,1.2,10),0x7D8794,IX,9.2,IZ-0.5));const bl=new T3.Mesh(SPH(0.75,12,10),new TM({color:0xFFE27A,emissive:0xFFB800}));bl.position.set(IX,10.3,IZ-0.5);scene.add(bl);
-    add(mesh(BOX(1.4,0.8,0.8),0x8A5A2B,IX-4,4.8,IZ));[[0.3,0xE63946],[-0.2,0xFF8A3D],[0,0x2BB673]].forEach(([o,c])=>add(mesh(SPH(0.22,8,6),c,IX-4+o,5.35,IZ)));
-    add(mesh(BOX(1.6,0.9,0.9),0x8A5A2B,IX+3,0.7,IZ+3.6));add(mesh(BOX(1,0.7,0.06),0xFFF4D6,IX+3,1.5,IZ+3.95));
-    const sp=(k,x,y,z,name,en,tr,pic)=>lmSpots.push({lm:k,x:IX+x,z:IZ+z,y,r:1.9,name,btn:'Bak',en,tr,pic});
-    sp('in',-4,0.25,-3,'Giriş',"Welcome to the Maiden's Tower! People come here by boat.","Kız Kulesi'ne hoş geldin! Buraya tekneyle gelinir.",'🚪');
-    sp('tarih',3,0.25,2.4,'Tarih köşesi',"Long, long ago, in the year 1110, people built a tower here. Later it became a lighthouse.","Çok uzun zaman önce, 1110 yılında burada bir kule yapıldı. Sonra deniz feneri oldu.",'📜');
-    sp('efsane',-4,4.4,0,'Efsane köşesi',"The legend: a king wanted to keep his daughter safe from a snake. But the snake hid in a basket of fruit!","Efsaneye göre bir kral, kızını yılandan korumak için onu bu kuleye koymuş. Ama yılan bir meyve sepetine saklanmış!",'🧺');
-    sp('pencere',4.6,4.4,-1,'Pencere',"Look out of the window! This is the Bosphorus. Big ships pass here every day.","Pencereden bak! Burası İstanbul Boğazı. Her gün büyük gemiler buradan geçer.",'🪟');
-    sp('fener',1.4,8.6,-0.5,'Fener lambası',"This is the lighthouse lamp. At night, ships see its light.","Bu, fenerin lambası. Geceleri gemiler onun ışığını görür.",'💡');
-    sp('teras',4.4,8.6,-3,'Seyir terası',"From the top you can see Istanbul: Üsküdar, the old city and the sea.","Tepeden İstanbul'u görürsün: Üsküdar'ı, tarihi yarımadayı ve denizi.",'🌅');
-    lmSpots.push({lm:'out',x:IX-4.6,z:IZ+3.6,y:0.25,r:1.6,name:'Çıkış kapısı',btn:'Çık'});add(mesh(BOX(1.4,2.2,0.1),0x5A3E26,IX-4.6,1.35,IZ+4.95))}
-  function lmStep(dt){if(!LMX)return;LMX.lamp.material.emissiveIntensity=0.6+Math.sin(tAll*3)*0.4;
+    add(mesh(BOX(1.2,1.4,1.2),0xFFFFFF,cx+2.8,4.2+0.7,cz-0.6));const lamp=new T3.Mesh(SPH(0.4,10,8),new TM({color:0xFFE27A,emissive:0xFFB800}));lamp.position.set(cx+2.8,5.8,cz-0.6);scene.add(lamp);
+    LMX=Object.assign({dx:cx,dy:0.8,dz:cz-1.4,lamp,name:'Kız Kulesi'},buildInterior('kizkulesi'));lmSpots.push({lm:'door',x:cx,z:cz-2.6,y:0.8,r:2.6,name:'Kız Kulesi',btn:'Gez'})}
+  else if(LMK&&LMK!=='kizkulesi'&&lmAt){const e=buildExterior(LMK,lmAt.x,lmAt.z,lmAt.y),L=LMD[LMK];
+    LMX=Object.assign({dx:e.door[0],dy:e.door[2],dz:e.door[1]+1.4,lamp:e.lampM,name:L.name},L.outdoor?{}:buildInterior(LMK));
+    lmSpots.push({lm:'door',x:e.door[0],z:e.door[1],y:lmAt.y,r:2.8,name:L.name,btn:'Gez'});sign(e.door[0]+3,lmAt.y,e.door[1]-0.5,0x7B61FF,L.pic+' '+L.name.split(' ')[0])}
+  function lmStep(dt){if(!LMX)return;if(LMX.lamp&&LMX.lamp.material)LMX.lamp.material.emissiveIntensity=0.6+Math.sin(tAll*3)*0.4;
     if(!inside&&P.x>200){inside=true}if(inside&&P.y<-3){Object.assign(P,{x:LMX.ix,y:LMX.iy+0.5,z:LMX.iz-3,vx:0,vy:0,vz:0})}
-    for(const s of lmSpots){if((s.lm==='door')===inside)continue;if(!near&&Math.hypot(P.x-s.x,P.z-s.z)<s.r&&Math.abs(P.y-s.y)<1.6)near=s}}
-  const lmAct=s=>{if(s.lm==='door')return lmPanel('kizkulesi');if(s.lm==='out')return goOutside();lmInfo({title:s.name,en:s.en,tr:s.tr,pic:s.pic})};
+    for(const s of lmSpots){const ins=s.x>200;if(ins!==inside)continue;if(!near&&Math.hypot(P.x-s.x,P.z-s.z)<s.r&&Math.abs(P.y-s.y)<1.6)near=s}}
+  const lmAct=s=>{if(s.lm==='door')return lmPanel(LMK);if(s.lm==='out')return goOutside();lmInfo({title:s.name,en:s.en,tr:s.tr,pic:s.pic})};
 
   /* ---------- bağlı İstanbul: ilçe kapıları, köprüler, Marmaray ---------- */
   const gates=[];let crossSaid=false;
