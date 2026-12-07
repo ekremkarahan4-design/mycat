@@ -42,7 +42,7 @@ h1,h2{margin:0;line-height:1.05}
 <main id="app" aria-live="polite"><h1>My Cat</h1><p>Oyun yükleniyor…</p></main>
 <script>
 {
-const APP_VERSION='22';
+const APP_VERSION='23';
 let inAdv=false;
 /* otomatik güncelleme: GitHub'daki yeni sürümü fark edip kendini yeniler */
 try{if(/github\.io$/.test(location.hostname)){
@@ -384,14 +384,14 @@ function home(){
     <div class="row sp small" style="font-weight:700"><span>${S.xp} / ${need(S.lv)} XP</span><span>${st<5?'Sonraki rütbe: Seviye '+RANKS[st].min:'Süper form · sonsuz'}</span></div></div>
   </section>
   <button class="btn b-coral" id="play">${ch.boss?'Canavarla savaş':'Maceraya başla'} · Bölüm ${S.ch}</button>
-  ${(S.ist.done.fatih||0)>0&&(S.ist.done.fatih||0)<25?`<button class="btn b-green" id="cont">Kaldığın yerden devam · Fatih ${(S.ist.done.fatih||0)+1}</button>`:''}
-  <button class="btn ${(S.ist.done.fatih||0)>0?'b-white':'b-green'}" id="adv3d">İstanbul Macerası · 3D haritası</button>
+  ${(S.ist.done[S.lastD||'fatih']||0)>0&&(S.ist.done[S.lastD||'fatih']||0)<25?`<button class="btn b-green" id="cont">Kaldığın yerden devam · ${esc(dName(S.lastD||'fatih'))} ${(S.ist.done[S.lastD||'fatih']||0)+1}</button>`:''}
+  <button class="btn ${(S.ist.done[S.lastD||'fatih']||0)>0?'b-white':'b-green'}" id="adv3d">🗺️ İstanbul Macerası · 39 ilçe</button>
   <div class="g2"><button class="btn b-violet" id="chars" style="font-size:17px">Karakter seç</button><button class="btn b-white" id="evo" style="font-size:17px;min-height:58px">Gelişim yolu</button></div>
   <button class="btn b-white" id="shop" style="display:flex;gap:8px">${fishIcon(18)} Mağaza ve kostümler</button>
   <section class="card"><div style="font-weight:800;margin-bottom:8px">Sonsuz Yol</div><div style="display:flex;flex-direction:column;gap:10px">${path}</div></section>
   <button class="btn" id="multi" style="background:#FF5FA2;box-shadow:0 6px 0 #C93D7C">🎉 Arkadaşlarla Oyna · Parti</button>
   <details class="small"><summary>Deneme ayarları</summary><div class="g2" style="margin-top:8px"><button class="btn b-white" id="lvup">+5 seviye, +300 balık</button><button class="btn b-white" id="reset">Sıfırla</button></div></details>`;
-  play.onclick=()=>startChapter();adv3d.onclick=advScreen;shop.onclick=()=>shopScreen();if(window.cont)cont.onclick=()=>{cont.disabled=true;cont.textContent='İstanbul yükleniyor…';loadThree(()=>startAdv(Math.min(25,(S.ist.done.fatih||0)+1)),()=>{cont.disabled=false;cont.textContent='Bağlantı yok, tekrar dene'})};chars.onclick=charScreen;evo.onclick=evoScreen;multi.onclick=()=>multiScreen();
+  play.onclick=()=>startChapter();adv3d.onclick=advScreen;shop.onclick=()=>shopScreen();if(window.cont)cont.onclick=()=>{cont.disabled=true;cont.textContent='İstanbul yükleniyor…';loadThree(()=>{const d=S.lastD||'fatih';startAdv(Math.min(25,(S.ist.done[d]||0)+1),null,d)},()=>{cont.disabled=false;cont.textContent='Bağlantı yok, tekrar dene'})};chars.onclick=charScreen;evo.onclick=evoScreen;multi.onclick=()=>multiScreen();
   lvup.onclick=()=>{S.lv+=5;S.fish+=300;save();home()};
   reset.onclick=e=>{if(e.target.dataset.sure){try{localStorage.removeItem(KEY)}catch(x){}S={lv:1,xp:0,ch:1,ani:'cat',stars:{},weak:{},weakItems:{},seen:[],fish:0,look:{outfit:'super',color:0,glasses:'yok',cape:'kirmizi'},owned:[],ist:{done:{},stars:{},gifts:[]},veh:'yaya'};home()}else{e.target.dataset.sure=1;e.target.textContent='Emin misin? Tekrar bas'}};
 }
@@ -706,6 +706,38 @@ function loadThree(ok,fail){
 const DISTRICTS=[['fatih','Fatih','A'],['beyoglu','Beyoğlu','A'],['besiktas','Beşiktaş','A'],['uskudar','Üsküdar','B'],['kadikoy','Kadıköy','B'],
  ['sariyer','Sarıyer','A'],['sisli','Şişli','A'],['eyupsultan','Eyüpsultan','A'],['kagithane','Kağıthane','A'],['zeytinburnu','Zeytinburnu','A'],['bakirkoy','Bakırköy','A'],['bayrampasa','Bayrampaşa','A'],['esenler','Esenler','A'],['gungoren','Güngören','A'],['bagcilar','Bağcılar','A'],['bahcelievler','Bahçelievler','A'],['gaziosmanpasa','Gaziosmanpaşa','A'],['sultangazi','Sultangazi','A'],['kucukcekmece','Küçükçekmece','A'],['basaksehir','Başakşehir','A'],['avcilar','Avcılar','A'],['esenyurt','Esenyurt','A'],['beylikduzu','Beylikdüzü','A'],['buyukcekmece','Büyükçekmece','A'],['arnavutkoy','Arnavutköy','A'],['catalca','Çatalca','A'],['silivri','Silivri','A'],
  ['adalar','Adalar','B'],['beykoz','Beykoz','B'],['atasehir','Ataşehir','B'],['umraniye','Ümraniye','B'],['maltepe','Maltepe','B'],['kartal','Kartal','B'],['pendik','Pendik','B'],['tuzla','Tuzla','B'],['cekmekoy','Çekmeköy','B'],['sancaktepe','Sancaktepe','B'],['sultanbeyli','Sultanbeyli','B'],['sile','Şile','B']];
+/* ---------- gerçek İstanbul haritası (basitleştirilmiş) ---------- */
+const DLOC={fatih:[41.012,28.945,"Fatih'e",'🕌'],beyoglu:[41.034,28.977,"Beyoğlu'na",'🗼'],besiktas:[41.055,29.008,"Beşiktaş'a",'🏛️'],uskudar:[41.024,29.03,"Üsküdar'a",'🗼'],kadikoy:[40.99,29.045,"Kadıköy'e",'🚉'],
+ sariyer:[41.17,29.03,"Sarıyer'e",'🏰'],sisli:[41.065,28.99,"Şişli'ye",''],eyupsultan:[41.11,28.92,"Eyüpsultan'a",''],kagithane:[41.085,28.97,"Kağıthane'ye",''],zeytinburnu:[40.995,28.905,"Zeytinburnu'na",''],bakirkoy:[40.975,28.855,"Bakırköy'e",''],bayrampasa:[41.045,28.905,"Bayrampaşa'ya",''],esenler:[41.04,28.875,"Esenler'e",''],gungoren:[41.02,28.875,"Güngören'e",''],bagcilar:[41.04,28.845,"Bağcılar'a",''],bahcelievler:[41.0,28.86,"Bahçelievler'e",''],gaziosmanpasa:[41.07,28.905,"Gaziosmanpaşa'ya",''],sultangazi:[41.105,28.87,"Sultangazi'ye",''],kucukcekmece:[41.0,28.79,"Küçükçekmece'ye",''],basaksehir:[41.095,28.79,"Başakşehir'e",''],avcilar:[40.985,28.72,"Avcılar'a",''],esenyurt:[41.03,28.67,"Esenyurt'a",''],beylikduzu:[40.99,28.64,"Beylikdüzü'ne",''],buyukcekmece:[41.03,28.57,"Büyükçekmece'ye",''],arnavutkoy:[41.19,28.74,"Arnavutköy'e",''],catalca:[41.2,28.45,"Çatalca'ya",''],silivri:[41.11,28.25,"Silivri'ye",''],
+ adalar:[40.873,29.09,"Adalar'a",'⛴️'],beykoz:[41.13,29.11,"Beykoz'a",'🏰'],atasehir:[40.99,29.12,"Ataşehir'e",''],umraniye:[41.025,29.11,"Ümraniye'ye",''],maltepe:[40.94,29.14,"Maltepe'ye",''],kartal:[40.9,29.2,"Kartal'a",''],pendik:[40.885,29.26,"Pendik'e",''],tuzla:[40.83,29.31,"Tuzla'ya",''],cekmekoy:[41.04,29.19,"Çekmeköy'e",''],sancaktepe:[41.0,29.23,"Sancaktepe'ye",''],sultanbeyli:[40.965,29.27,"Sultanbeyli'ye",''],sile:[41.16,29.6,"Şile'ye",'🏖️']};
+const DLM={fatih:'Ayasofya, Yerebatan, Topkapı, Tahtakale Çarşısı',beyoglu:'Galata Kulesi, İstiklal',besiktas:'Dolmabahçe Sarayı',uskudar:'Kız Kulesi, Çamlıca',kadikoy:'Haydarpaşa Garı, Moda',sariyer:'Rumeli Hisarı',beykoz:'Anadolu Hisarı',adalar:'Büyükada, faytonsuz adalar',eyupsultan:'Pierre Loti tepesi',sile:'Şile Feneri'};
+const EU_LAND=[[41.36,28.15],[41.36,28.55],[41.33,28.7],[41.27,28.9],[41.25,29.02],[41.235,29.1],[41.2,29.075],[41.17,29.06],[41.12,29.058],[41.085,29.053],[41.07,29.043],[41.047,29.026],[41.04,29.004],[41.025,28.986],[41.012,28.984],[41.005,28.97],[41.003,28.945],[40.99,28.92],[40.975,28.87],[40.965,28.8],[40.98,28.72],[40.975,28.64],[41.01,28.58],[41.02,28.52],[41.06,28.35],[41.08,28.22],[41.09,28.15]];
+const AS_LAND=[[41.235,29.125],[41.2,29.1],[41.17,29.077],[41.12,29.072],[41.085,29.068],[41.07,29.062],[41.047,29.042],[41.03,29.022],[41.022,29.012],[41.0,29.02],[40.985,29.026],[40.965,29.04],[40.955,29.09],[40.92,29.13],[40.89,29.18],[40.87,29.23],[40.83,29.28],[40.8,29.33],[40.78,29.7],[41.15,29.7],[41.18,29.61],[41.21,29.3],[41.22,29.15]];
+const BRIDGES=[['15 Temmuz Şehitler Köprüsü',41.046,29.02,29.047],['Fatih Sultan Mehmet Köprüsü',41.091,29.05,29.071],['Yavuz Sultan Selim Köprüsü',41.2,29.068,29.105]];
+const IVIEW={all:[28.15,29.7,40.78,41.36],mid:[28.78,29.2,40.93,41.12]};
+function drawIstanbul(cv,o){o=o||{};const q=o.px||1,V=IVIEW[o.view||'all'],c=cv.getContext('2d');c.setTransform(q,0,0,q,0,0);const W=cv.width/q,H=cv.height/q,k=Math.cos(41*Math.PI/180),sx=W/((V[1]-V[0])*k),sy=H/(V[3]-V[2]),s=Math.min(sx,sy),ox=(W-(V[1]-V[0])*k*s)/2,oy=(H-(V[3]-V[2])*s)/2;
+  const X=lon=>ox+(lon-V[0])*k*s,Y=lat=>oy+(V[3]-lat)*s;cv._pr={X,Y,s};
+  c.fillStyle='#5FB2EC';c.fillRect(0,0,W,H);
+  const poly=(pts,f)=>{c.beginPath();pts.forEach(([la,lo],i)=>i?c.lineTo(X(lo),Y(la)):c.moveTo(X(lo),Y(la)));c.closePath();c.fillStyle=f;c.fill()};
+  poly(EU_LAND,'#CFE8B0');poly(AS_LAND,'#F3E2B0');
+  [[40.875,29.09,0.006],[40.86,29.12,0.004],[40.885,29.06,0.003]].forEach(([la,lo,r])=>{c.beginPath();c.arc(X(lo),Y(la),Math.max(2,r*s),0,7);c.fillStyle='#F3E2B0';c.fill()});
+  const lake=(la,lo,rx,ry)=>{c.beginPath();c.ellipse(X(lo),Y(la),rx*k*s,ry*s,0,0,7);c.fillStyle='#5FB2EC';c.fill()};lake(41.0,28.765,0.02,0.015);lake(41.04,28.575,0.02,0.02);
+  c.strokeStyle='#5FB2EC';c.lineWidth=Math.max(3,0.006*s);c.lineCap='round';c.beginPath();[[41.021,28.986],[41.026,28.97],[41.035,28.955],[41.045,28.94],[41.052,28.932]].forEach(([la,lo],i)=>i?c.lineTo(X(lo),Y(la)):c.moveTo(X(lo),Y(la)));c.stroke();
+  const fs=Math.max(9,Math.min(13,s*0.012));c.font='800 '+fs+'px "Baloo 2",sans-serif';c.textAlign='left';
+  BRIDGES.forEach(([n,la,l1,l2])=>{c.strokeStyle='#E63946';c.lineWidth=Math.max(3,s*0.003);c.beginPath();c.moveTo(X(l1),Y(la));c.lineTo(X(l2),Y(la));c.stroke();
+    if(o.view==='mid'||o.labels!==false){c.fillStyle='#7A1E25';c.fillText('🌉 '+n,X(l2)+4,Y(la)+4)}});
+  c.setLineDash([5,4]);c.strokeStyle='#7B61FF';c.lineWidth=3;c.beginPath();c.moveTo(X(28.975),Y(41.006));c.lineTo(X(29.016),Y(41.024));c.stroke();c.setLineDash([]);
+  if(o.view==='mid'){c.fillStyle='#4B2FB8';c.fillText('Marmaray',X(28.99),Y(41.003)+12)}
+  c.fillStyle='rgba(255,255,255,.85)';c.font='800 '+(fs+3)+'px "Baloo 2",sans-serif';c.fillText('AVRUPA',X(V[0]+(V[1]-V[0])*0.08),Y(V[3]-(V[3]-V[2])*0.1));c.fillText('ASYA',X(V[0]+(V[1]-V[0])*0.8),Y(V[3]-(V[3]-V[2])*0.1));
+  c.fillText(o.view==='mid'?'MARMARA':'MARMARA DENİZİ',X(V[0]+(V[1]-V[0])*0.35),Y(V[2]+(V[3]-V[2])*0.05));if(o.view!=='mid')c.fillText('KARADENİZ',X(28.8),Y(41.33));
+  c.font='800 '+fs+'px "Baloo 2",sans-serif';
+  DISTRICTS.forEach(([id,name])=>{const L=DLOC[id];if(!L)return;const x=X(L[1]),y=Y(L[0]);if(x<-20||y<-10||x>W+20||y>H+10)return;const sel=o.sel===id,me=o.me===id,dn=(S.ist.done[id]||0);
+    c.beginPath();c.arc(x,y,sel||me?8:5,0,7);c.fillStyle=me?'#FF6B5B':sel?'#7B61FF':dn>=25?'#2BB673':dn>0?'#FFC93C':'#fff';c.fill();c.lineWidth=2;c.strokeStyle='#1B2A4A';c.stroke();
+    if(o.view==='mid'||sel||me||L[3]||W>700){c.fillStyle='#1B2A4A';c.fillText((L[3]?L[3]+' ':'')+name,x+7,y+4)}});
+  if(o.me&&DLOC[o.me]){const L=DLOC[o.me];c.font='18px sans-serif';c.fillText('🐱',X(L[1])-9,Y(L[0])-10)}}
+function pickDistrict(cv,px,py){const pr=cv._pr;if(!pr)return null;let best=null,bd=24;DISTRICTS.forEach(([id])=>{const L=DLOC[id];const d=Math.hypot(pr.X(L[1])-px,pr.Y(L[0])-py);if(d<bd){bd=d;best=id}});return best}
+const dName=id=>(DISTRICTS.find(d=>d[0]===id)||DISTRICTS[0])[1];
+
 const LTYPES=['kurtarma','cati','kosu','hediye','final'];
 const LTNAME={kurtarma:'Kurtarma',cati:'Çatı parkuru',kosu:'Altın balık koşusu',hediye:'Gizli hediye avı',final:'Tarihi yer finali'};
 const FINALS={5:'carsi',10:'yerebatan',15:'topkapi',20:'sultanahmet',25:'ayasofya'};
@@ -813,42 +845,48 @@ function makeRiddle(){
   const r=R_(RIDDLES);return [{key:'rd:'+r[0],say:r[0],tr:r[1],keys:r[2],model:r[3],reply:()=>'Correct! The box is opening!',pic:'❓'}];
 }
 
+let ADV_D=null,ADV_VIEW='all';
+const DIX=id=>Math.max(0,DISTRICTS.findIndex(x=>x[0]===id));
 function advScreen(){
-  const done=S.ist.done.fatih||0,total=Object.values(S.ist.done).reduce((a,b)=>a+b,0);
+  const D=ADV_D||S.lastD||'fatih';ADV_D=D;const isF=D==='fatih',L=DLOC[D];
+  const done=S.ist.done[D]||0,total=Object.values(S.ist.done).reduce((a,b)=>a+b,0);
   let sel=Math.min(25,done+1);
   const render=()=>{
-    const t=LTYPES[(sel-1)%5],fin=FINALS[sel],gift=GIFTS[sel];
+    const t0=LTYPES[(sel-1)%5],t=!isF&&t0==='final'?'kurtarma':t0,fin=isF?FINALS[sel]:null,gift=GIFTS[sel],LX=sel+DIX(D)*2;
     app.innerHTML=top('İstanbul Macerası')+`
-    <section class="card"><div class="row sp"><b style="font-size:20px">Fatih · 25 bölüm</b><span class="small">${done}/25 tamam</span></div>
-      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px">${Array.from({length:25},(_,i)=>{const n=i+1,open=n<=done+1,isF=!!FINALS[n],st=S.ist.stars['fatih:'+n]||0;
-        return `<button class="lvb" data-n="${n}" ${open?'':'disabled'} style="border:0;font:inherit;min-height:52px;border-radius:14px;font-weight:800;cursor:${open?'pointer':'default'};background:${n===sel?'var(--coral)':n<=done?'var(--green)':open?'#fff':'#E6EEF7'};color:${n===sel||n<=done?'#fff':open?'var(--ink)':'#8A94A8'};box-shadow:0 3px 0 #CFE3F5;outline:${isF?'3px solid #FFC93C':'none'}">${n}<div style="font-size:11px;line-height:1">${n<=done?'<span style="color:#FFE27A">'+'★'.repeat(st)+'</span><span style="opacity:.35">'+'★'.repeat(3-st)+'</span>':isF?'tarihi':''}</div></button>`}).join('')}</div></section>
+    <section class="card" style="padding:10px"><div class="row sp"><b style="font-size:18px">🗺️ İstanbul haritası</b><div class="row" style="gap:6px">${[['all','Tüm İstanbul'],['mid','Merkez']].map(([k,l])=>`<button class="ivb" data-v="${k}" style="border:0;font:inherit;font-weight:800;font-size:13px;border-radius:12px;min-height:38px;padding:0 10px;cursor:pointer;background:${ADV_VIEW===k?'var(--violet)':'#EEF3F9'};color:${ADV_VIEW===k?'#fff':'var(--ink)'}">${l}</button>`).join('')}</div></div>
+      <canvas id="ic" style="width:100%;display:block;border-radius:14px;margin-top:8px;cursor:pointer"></canvas>
+      <div class="small" style="margin-top:4px">İlçeye dokun, seç. 🌉 Köprüler Avrupa ile Asya’yı bağlar · mor kesik çizgi: Marmaray (deniz altı tren). 🟡 başladığın · 🟢 bitirdiğin ilçeler.</div></section>
+    <section class="card"><div class="row sp"><b style="font-size:20px">${L[3]?L[3]+' ':''}${esc(dName(D))} · 25 bölüm</b><span class="small">${done}/25 tamam</span></div>
+      ${DLM[D]?`<div class="small">Tarihi yerler: <b>${esc(DLM[D])}</b></div>`:''}
+      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px">${Array.from({length:25},(_,i)=>{const n=i+1,open=n<=done+1,isFn=isF&&!!FINALS[n],st=S.ist.stars[D+':'+n]||0;
+        return `<button class="lvb" data-n="${n}" ${open?'':'disabled'} style="border:0;font:inherit;min-height:52px;border-radius:14px;font-weight:800;cursor:${open?'pointer':'default'};background:${n===sel?'var(--coral)':n<=done?'var(--green)':open?'#fff':'#E6EEF7'};color:${n===sel||n<=done?'#fff':open?'var(--ink)':'#8A94A8'};box-shadow:0 3px 0 #CFE3F5;outline:${isFn?'3px solid #FFC93C':'none'}">${n}<div style="font-size:11px;line-height:1">${n<=done?'<span style="color:#FFE27A">'+'★'.repeat(st)+'</span><span style="opacity:.35">'+'★'.repeat(3-st)+'</span>':isFn?'tarihi':''}</div></button>`}).join('')}</div></section>
     <section class="card" style="display:flex;flex-direction:column;gap:4px">
-      <div class="small" style="font-weight:800;color:#C2410C">BÖLÜM ${sel} · ${esc(LTNAME[t]).toUpperCase()}</div><div class="small">Sahne: <b>${esc(FINALS[sel]?LMNAME[FINALS[sel]]+' meydanı':TPLNAME[tplOf(sel)])}</b> · ${esc(TODNAME[todOf(sel)])}${snowOf(sel)?' · karlı':''}</div>
+      <div class="small" style="font-weight:800;color:#C2410C">BÖLÜM ${sel} · ${esc(LTNAME[t]).toUpperCase()}</div><div class="small">Sahne: <b>${esc(fin?LMNAME[fin]+' meydanı':TPLNAME[tplOf(LX)])}</b> · ${esc(TODNAME[todOf(LX)])}${snowOf(LX)?' · karlı':''}</div>
       <b style="font-size:20px">${fin?esc(LMNAME[fin])+' finali':t==='kosu'?'100 saniyede 35 altın balık topla':t==='cati'?'Damdan dama zıpla, çatıdaki kedileri kurtar':t==='hediye'?'Çatılarda saklı nazar boncuklu sandığı bul':'Sokaklardaki 3 kediyi kurtar'}</b>
-      <div class="small">${gift&&!S.ist.gifts.includes(gift[0])?'Gizli hediye: <b>'+esc(gift[1])+'</b> · '+esc(gift[2]):fin?esc(LMINFO[fin][0]):'Yemekler güç verir: simit, balık ekmek, lokum, dondurma, çay, kestane.'}</div>
-      ${isHuman(S.ani)?'<div class="small">Araç: Araç düğmesiyle yürü → bisiklet → motor → araba.</div>':''}
+      <div class="small">${gift&&!S.ist.gifts.includes(gift[0])?'Gizli hediye: <b>'+esc(gift[1])+'</b> · '+esc(gift[2]):fin?esc(LMINFO[fin][0]):'Meyve ağaçları, futbol sahası, tuzaklar ve canavarlar seni bekliyor.'}</div>
     </section>
-    <button class="btn b-green" id="go3d">Bölüm ${sel}’i oyna</button>
+    <button class="btn b-green" id="go3d">${esc(L[2])} git · Bölüm ${sel}</button>
     <div id="m3d" class="small" style="text-align:center"></div>
-    <section class="card" style="background:#1B2A4A;color:#fff;display:flex;flex-direction:column;gap:6px">
-      <div class="row sp"><b style="font-size:20px">Pamuk İstanbul’da</b><span class="tag" style="background:#FFC93C;color:#1B2A4A">${total} / 1000</span></div>
-      <div class="small" style="color:#C9D6F0">39 ilçe · her ilçede 25 bölüm + 25 Boğaz Turu. Şimdilik Fatih açık; soluk ilçeler sırayla ekleniyor.</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px">${DISTRICTS.map((d,i)=>`<span style="border-radius:10px;padding:2px 8px;font-size:13px;font-weight:700;background:${i===0?'#FFC93C':'rgba(255,255,255,.12)'};color:${i===0?'#1B2A4A':'#9DB2D8'}">${esc(d[1])}</span>`).join('')}</div>
-    </section>
-`;
+    <section class="card" style="background:#1B2A4A;color:#fff"><div class="row sp"><b style="font-size:18px">${esc(nameOf(S.ani))} İstanbul’da</b><span class="tag" style="background:#FFC93C;color:#1B2A4A">${total} / 975</span></div>
+      <div class="small" style="color:#C9D6F0">39 ilçenin hepsi açık. Her ilçede 25 bölüm. Tarihi yerler, iç gezmeleri ve gerçek fotoğraflarıyla adım adım ekleniyor.</div></section>`;
     back.onclick=home;
+    const ic=app.querySelector('#ic'),dpr=Math.min(2,window.devicePixelRatio||1),cw=ic.clientWidth||340,ch=Math.round(cw*(ADV_VIEW==='mid'?0.62:0.55));
+    ic.width=cw*dpr;ic.height=ch*dpr;ic.style.height=ch+'px';drawIstanbul(ic,{view:ADV_VIEW,sel:D,me:S.lastD,px:dpr});
+    ic.onclick=e=>{const r=ic.getBoundingClientRect(),id=pickDistrict(ic,e.clientX-r.left,e.clientY-r.top);if(id&&id!==ADV_D){ADV_D=id;speak([{t:dName(id),l:'tr-TR'}]);advScreen()}};
+    app.querySelectorAll('.ivb').forEach(b=>b.onclick=()=>{ADV_VIEW=b.dataset.v;render()});
     app.querySelectorAll('.lvb').forEach(b=>b.onclick=()=>{sel=+b.dataset.n;render()});
     go3d.onclick=()=>{try{const d=document.documentElement;if(d.requestFullscreen&&!/iPhone|iPad|iPod/.test(navigator.userAgent))d.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
       go3d.disabled=true;go3d.textContent='İstanbul yükleniyor…';
-      loadThree(()=>startAdv(sel),()=>{go3d.disabled=false;go3d.textContent='Tekrar dene';m3d.textContent='3D dünya yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'})};
+      loadThree(()=>startAdv(sel,null,D),()=>{go3d.disabled=false;go3d.textContent='Tekrar dene';m3d.textContent='3D dünya yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'})};
   };
   render();
 }
 
-function startAdv(LV,PTY){
-  const T3=window.THREE,R=rng(LV*7919+13),rr=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)];
-  const TYPE=LTYPES[(LV-1)%5],FIN=FINALS[LV],GIFT=GIFTS[LV],HAS=g=>S.ist.gifts.includes(g);
-  const TPL=tplOf(LV),TOD=todOf(LV),SNOW=snowOf(LV);
+function startAdv(LV,PTY,D){
+  const DIST=D||'fatih',DI=DIX(DIST),DNM=dName(DIST),T3=window.THREE,R=rng(LV*7919+13+DI*104729),rr=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)];
+  const TYPE0=LTYPES[(LV-1)%5],TYPE=DIST!=='fatih'&&TYPE0==='final'?'kurtarma':TYPE0,FIN=DIST==='fatih'?FINALS[LV]:null,GIFT=GIFTS[LV],HAS=g=>S.ist.gifts.includes(g);
+  const LX=LV+DI*2,TPL=tplOf(LX),TOD=todOf(LX),SNOW=snowOf(LX);if(!PTY){S.lastD=DIST;save()}
   const SKY={ogle:[0x2F7FE0,0xE2F5FF,0xFFF1D6,0.95,0.75],sabah:[0x6FB7F2,0xFFE9D0,0xFFE2B8,0.8,0.7],gunbatimi:[0x3B4C9B,0xFFA26B,0xFF9A5A,0.85,0.55],gece:[0x0B1335,0x2A3A6B,0x9DB2FF,0.35,0.4]}[TOD];
   const wrap=document.createElement('div');
   wrap.style.cssText='position:fixed;inset:0;z-index:20;background:#BFE6FF;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:"Baloo 2",sans-serif;color:#1B2A4A';
@@ -879,7 +917,7 @@ function startAdv(LV,PTY){
     vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:'uniform vec3 top;uniform vec3 bottom;varying float h;void main(){gl_FragColor=vec4(mix(bottom,top,pow(max(h,0.0),0.6)),1.0);}'}));scene.add(sky);
   const water=new T3.Mesh(new T3.CircleGeometry(320,48),new T3.MeshPhongMaterial({color:TOD==='gece'?0x14407A:0x1E8FD6,shininess:90,specular:0xBFE9FF}));water.position.y=-0.8;water.rotation.x=-Math.PI/2;water.receiveShadow=true;scene.add(water);
-  const HB=52;if(tplOf(LV)==='sahil'){add(mesh(BOX(HB*2,1.2,66),SNOW?0xC8CED8:0x737B88,0,-0.6,-19));add(mesh(BOX(HB*2+2,1,68),0xCBBFA8,0,-0.9,-19))}else{add(mesh(BOX(HB*2,1.2,HB*2),SNOW?0xC8CED8:0x737B88,0,-0.6,0));add(mesh(BOX(HB*2+2,1,HB*2+2),0xCBBFA8,0,-0.9,0))}
+  const HB=52;if(TPL==='sahil'){add(mesh(BOX(HB*2,1.2,66),SNOW?0xC8CED8:0x737B88,0,-0.6,-19));add(mesh(BOX(HB*2+2,1,68),0xCBBFA8,0,-0.9,-19))}else{add(mesh(BOX(HB*2,1.2,HB*2),SNOW?0xC8CED8:0x737B88,0,-0.6,0));add(mesh(BOX(HB*2+2,1,HB*2+2),0xCBBFA8,0,-0.9,0))}
   // Galata Kulesi (Haliç’in karşısında) ve Kız Kulesi (Boğaz’da)
   const gal=new T3.Group();gal.add(mesh(CYL(3.2,3.6,22,12),0xD9C7A7,0,11,0));gal.add(mesh(CYL(3.8,3.8,1.2,12),0xB8A07A,0,22.4,0));const gc=mesh(new T3.ConeGeometry(3.8,6,12),0x56667A,0,26,0);gal.add(gc);gal.position.set(-10,0,-150);scene.add(gal);
   for(let i=0;i<14;i++)add(mesh(BOX(rr(6,10),rr(4,12),6),pick([0xF2A07B,0xF7D28B,0xC9A2D8,0x8DC1D9,0xE9826B]),-60+i*9,2,-140-rr(0,10)));
@@ -1201,7 +1239,7 @@ function startAdv(LV,PTY){
   ui.innerHTML=`<div style="position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px;align-items:flex-start">
       <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="${chip}">${fishIcon(16)}<span id="hC">0</span></span>
       <span style="${chip}" id="hF">${cages.map(c=>`<span data-f="${esc(c.name)}" style="opacity:.35;filter:grayscale(1);display:flex">${draw('cat',1,24)}</span>`).join('')||'Fatih'}</span>
-      ${PTY?`<span style="${chip}" id="hP"></span>`:`<span style="${chip}">Fatih · ${LV}/25</span>`}</div>
+      ${PTY?`<span style="${chip}" id="hP"></span>`:`<span style="${chip}">${esc(DNM)} · ${LV}/25</span>`}</div>
       <span style="${chip};display:none" id="hFB"></span>
       <div id="pw" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
     <div id="cmp" style="position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:#fff;font-weight:800;font-size:13px"><svg id="arw" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))"><path d="M20 3 L33 31 L20 24 L7 31Z" fill="#FFCF3A" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><span id="cmpT" style="background:rgba(27,42,74,.74);border-radius:10px;padding:0 8px"></span></div>
@@ -1211,7 +1249,7 @@ function startAdv(LV,PTY){
     <button id="hHelp" aria-label="Yardım" style="pointer-events:auto;position:absolute;right:12px;top:112px;border:0;${chip};min-height:44px;padding:0 14px;font-family:inherit;background:rgba(255,107,91,.92)">🆘 Yardım</button>
     <div id="hb" style="pointer-events:auto;position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#FFC93C;border-radius:999px;padding:6px 8px 6px 16px;font-weight:800;display:none;align-items:center;gap:10px;box-shadow:0 4px 0 #B86B00;z-index:4"><span></span><button style="border:0;border-radius:999px;background:#2BB673;color:#fff;font:800 15px 'Baloo 2';min-height:40px;padding:0 14px">📍 Yanına git</button></div>
     <button id="hX" aria-label="Çık" style="pointer-events:auto;position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));border:0;${chip};min-height:44px;padding:0 16px;font-family:inherit">II Çık</button>
-    <div id="title" style="position:absolute;left:0;right:0;top:30%;text-align:center;color:#fff;text-shadow:0 4px 0 rgba(27,42,74,.5);transition:opacity .6s"><div style="font-size:18px;font-weight:800;letter-spacing:3px">${PTY?'PARTİ '+esc(PT.code)+' · FATİH '+LV:'FATİH · BÖLÜM '+LV}</div><div style="font-size:44px;font-weight:800;line-height:1">${esc(PTY?(PTY.mode==='gez'?'Serbest Gezme':'Kedi Kurtarma Yarışı'):FIN?LMNAME[FIN]:LTNAME[TYPE])}</div><div style="font-size:18px;font-weight:800">${esc(TPLNAME[TPL])} · ${esc(TODNAME[TOD])}${SNOW?' · Karlı':''}</div></div>
+    <div id="title" style="position:absolute;left:0;right:0;top:30%;text-align:center;color:#fff;text-shadow:0 4px 0 rgba(27,42,74,.5);transition:opacity .6s"><div style="font-size:18px;font-weight:800;letter-spacing:3px">${PTY?'PARTİ '+esc(PT.code)+' · FATİH '+LV:esc(DNM.toLocaleUpperCase('tr'))+' · BÖLÜM '+LV}</div><div style="font-size:44px;font-weight:800;line-height:1">${esc(PTY?(PTY.mode==='gez'?'Serbest Gezme':'Kedi Kurtarma Yarışı'):FIN?LMNAME[FIN]:LTNAME[TYPE])}</div><div style="font-size:18px;font-weight:800">${esc(TPLNAME[TPL])} · ${esc(TODNAME[TOD])}${SNOW?' · Karlı':''}</div>${PTY?'':`<div style="margin-top:10px;display:inline-block;background:rgba(255,255,255,.95);color:#1B2A4A;border-radius:18px;padding:6px 16px;text-shadow:none"><div style="font-size:24px;font-weight:800;color:#FF6B5B">${esc(DLOC[DIST][2])} hoş geldin!</div><div style="font-size:20px;font-weight:800;color:#2F7FE0">Welcome to ${esc(DNM)}!</div></div>`}</div>
     <div id="toast" style="position:absolute;left:50%;top:116px;transform:translateX(-50%);max-width:80%;text-align:center;background:rgba(255,255,255,.95);border-radius:999px;padding:4px 14px;font-weight:800;font-size:15px;display:none"></div>
     <div id="jz" style="pointer-events:auto;position:absolute;left:0;bottom:0;width:46%;height:70%;touch-action:none"><div id="joy" style="position:absolute;left:24px;bottom:24px;width:136px;height:136px;border-radius:50%;background:rgba(255,255,255,.3);border:3px solid rgba(255,255,255,.85);opacity:.75"><div id="knob" style="position:absolute;left:42px;top:42px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #C5D2E3"></div></div></div>
     ${rb('bK','Şut',240,26,82,'#E63946','#A01F2A').replace('style="','style="display:none;')}${rb('bP','Pas',246,120,66,'#2F7FE0','#1E5FB0').replace('style="','style="display:none;')}
@@ -1385,7 +1423,7 @@ function startAdv(LV,PTY){
     if(ended)return;ended=true;paused=true;
     const bonus=HAS('lale')?Math.round(nCoins*0.1):0,fishGot=nCoins+bonus,stars=win?1+(nCoins>=nC*0.5||(TYPE==='kosu'&&timeLeft>30)?1:0)+(falls===0?1:0):0;
     S.fish+=fishGot;let up=0;
-    if(win){const xp=nCoins+nFree*40+(FIN?150:0);up=addXP(xp);S.ist.done.fatih=Math.max(S.ist.done.fatih||0,LV);S.ist.stars['fatih:'+LV]=Math.max(S.ist.stars['fatih:'+LV]||0,stars)}
+    if(win){const xp=nCoins+nFree*40+(FIN?150:0);up=addXP(xp);S.ist.done[DIST]=Math.max(S.ist.done[DIST]||0,LV);S.ist.stars[DIST+':'+LV]=Math.max(S.ist.stars[DIST+':'+LV]||0,stars)}
     save();
     const pn=$('panel');pn.style.display='block';
     pn.innerHTML=`<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px">
@@ -1393,11 +1431,11 @@ function startAdv(LV,PTY){
       ${win?`<div style="font-size:34px;color:#FFC93C;text-shadow:0 2px 0 #B86B00">${'★'.repeat(stars)}<span style="color:#E6EEF7;text-shadow:none">${'★'.repeat(3-stars)}</span></div>`:''}
       <div style="display:flex;align-items:center;gap:6px">${fishIcon(18)} <b>${fishGot}</b> altın balık${bonus?' (Lale +'+bonus+')':''} · ${nFree} kedi kurtarıldı${up?' · <b>Seviye atladın!</b>':''}</div>
       ${win&&FIN?`<div class="small" style="max-width:520px">${esc(LMINFO[FIN][0])}<br><i>${esc(LMINFO[FIN][1])}</i></div>`:''}
-      ${win&&LV===25?'<div class="small"><b>Fatih tamamlandı!</b> Sıradaki ilçe Beyoğlu hazırlanıyor.</div>':''}
+      ${win&&LV===25?'<div class="small"><b>'+esc(DNM)+' tamamlandı!</b> Haritadan yeni bir ilçe seç.</div>':''}
       <div class="g3" style="width:100%;margin-top:6px">${win&&LV<25?'<button class="btn b-coral" id="fN">Sonraki bölüm</button>':''}<button class="btn b-green" id="fA">Tekrar oyna</button><button class="btn b-white" id="fH">Harita</button></div></div>`;
     speak([{t:win?(FIN?LMINFO[FIN][0]:'Harikasın! Bölüm tamamlandı!'):'Süre doldu, tekrar deneyelim!',l:'tr-TR'}]);
-    const nb=pn.querySelector('#fN');if(nb)nb.onclick=()=>{exit(false);startAdv(LV+1)};
-    pn.querySelector('#fA').onclick=()=>{exit(false);startAdv(LV)};pn.querySelector('#fH').onclick=()=>{exit(false);advScreen()};
+    const nb=pn.querySelector('#fN');if(nb)nb.onclick=()=>{exit(false);startAdv(LV+1,null,DIST)};
+    pn.querySelector('#fA').onclick=()=>{exit(false);startAdv(LV,null,DIST)};pn.querySelector('#fH').onclick=()=>{exit(false);advScreen()};
   }
   let gone=false;
   function exit(goHome){if(gone)return;gone=true;
@@ -1409,7 +1447,7 @@ function startAdv(LV,PTY){
   $('hX').onclick=()=>{if(!ended&&nCoins>0){S.fish+=nCoins;save()}if(PM){exit(false);if(PT){PT.inGame=false;lobby()}return}exit(true)};
 
   /* döngü */
-  let last=performance.now(),walkT=0,tAll=0,titleT=2.6;
+  let last=performance.now(),walkT=0,tAll=0,titleT=PTY?2.6:4.2;if(!PTY)setTimeout(()=>{if(running)speak([{t:DLOC[DIST][2]+' hoş geldin!',l:'tr-TR'},{t:'Welcome to '+DNM+'!',l:'en-US'}])},300);
   /* ---------- parti: aynı harita, diğer oyuncular, ortak kafesler ---------- */
   const PM=PTY&&PT?PT:null,meId=PM?PM.uid:null,myGot={},ghosts={};let pEnded=false,syncT=0,lastPos='',allToast=false;
   const nowTs=()=>Date.now()+((PM&&PM.off)||0);
@@ -1502,7 +1540,7 @@ function startAdv(LV,PTY){
     <canvas id="mC" style="border-radius:14px;touch-action:none;display:block"></canvas>
     <div style="width:170px;display:flex;flex-direction:column;gap:8px;font-size:14px">
       <b style="font-size:18px">🗺️ Harita</b><div id="mInfo" class="small">Bir arkadaşına ya da kafese dokun.</div>
-      <div id="mAct"></div><div style="margin-top:auto" class="small">🔴 Sen · 🔵 Mavi · 🟠 Turuncu · 🟡 Kafes</div>
+      <div id="mAct"></div><button class="btn b-violet" id="mIst" style="min-height:44px;font-size:14px">🌍 İstanbul haritası</button><div style="margin-top:auto" class="small">🔴 Sen · 🔵 Mavi · 🟠 Turuncu · 🟡 Kafes</div>
       <button class="btn b-white" id="mX" style="min-height:46px;font-size:16px">Kapat</button></div></div>`;
   wrap.appendChild(mapBox);
   const mC=mapBox.querySelector('#mC'),mx2=mC.getContext('2d');let mS=1,mW=0,mH=0;
@@ -1510,7 +1548,9 @@ function startAdv(LV,PTY){
   function mapMarkers(){const L=[];cages.forEach(c=>{if(!c.free)L.push({k:'cage',c,x:c.x,z:c.z,name:c.name})});
     if(PM)for(const id in ghosts){const g=ghosts[id];if(!g.has)continue;const p=plist().find(q=>q.id===id);if(p)L.push({k:'pl',id,x:g.grp.position.x,z:g.grp.position.z,name:p.name||'Oyuncu',team:p.team})}
     if(chest&&!chest.open)L.push({k:'chest',x:chest.x,z:chest.z,name:'Nazar sandığı'});if(BL)L.push({k:'pitch',x:BL.px,z:BL.pz,name:'Futbol sahası'});return L}
+  let mapIst=false;
   function drawMap(){const ww=wrap.clientWidth,wh=wrap.clientHeight,sz=Math.max(160,Math.min(wh-60,ww-240));mC.width=mC.height=sz;mW=mH=sz;mS=sz/112;
+    if(mapIst){drawIstanbul(mC,{view:'all',me:DIST,sel:DIST});return}
     const c=mx2;c.fillStyle=TPL==='sahil'?'#7CC4F5':'#C9D8C2';c.fillRect(0,0,sz,sz);
     if(TPL==='sahil'){c.fillStyle='#C9D8C2';const a=W2M(-52,-52),b=W2M(52,14);c.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}
     c.fillStyle='#9AA3AF';[-24,0,24].forEach(x=>{const a=W2M(x-3,-52);c.fillRect(a[0],a[1],6*mS,104*mS)});
@@ -1529,10 +1569,11 @@ function startAdv(LV,PTY){
     inf.innerHTML=`<b>${esc(m.name)}</b><br>${m.k==='cage'?'Kafesteki kedi':m.k==='chest'?'Gizli sandık':m.k==='pitch'?'Top oyna!':'Oyuncu'} · ${d} m`;
     act.innerHTML=`<button class="btn b-green" id="mGo" style="min-height:48px;font-size:16px">📍 ${m.k==='pl'?'Yanına git':'Buraya git'}</button>`;
     act.querySelector('#mGo').onclick=()=>{setWp(m.k==='cage'?{cage:m.c}:m.k==='pitch'?{cage:{x:BL.px,y:BL.py,z:BL.pz,name:'Futbol sahası',free:false}}:m.k==='chest'?{cage:{x:chest.x,y:chest.y,z:chest.z,name:'Sandık',free:false}}:{id:m.id,name:m.name});closeMap()};drawMap()}
-  mC.addEventListener('pointerdown',e=>{const g=gpt(e),r=mapBox.querySelector('#mWrap');const ox=r.offsetLeft-r.offsetWidth/2+10,oy=r.offsetTop-r.offsetHeight/2+10,x=g.x-ox,y=g.y-oy;
+  mC.addEventListener('pointerdown',e=>{if(mapIst)return;const g=gpt(e),r=mapBox.querySelector('#mWrap');const ox=r.offsetLeft-r.offsetWidth/2+10,oy=r.offsetTop-r.offsetHeight/2+10,x=g.x-ox,y=g.y-oy;
     let best=null,bd=26;mapMarkers().forEach(m=>{const q=W2M(m.x,m.z),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=m}});mapPick(best)});
   function openMap(){if(paused&&!mapOpen)return;mapOpen=true;paused=true;jx=jy=0;mapBox.style.display='block';mapSel=null;mapBox.querySelector('#mAct').innerHTML='';mapBox.querySelector('#mInfo').textContent=PM?'Bir arkadaşına ya da kafese dokun.':'Bir kafese dokun.';drawMap()}
   function closeMap(){mapOpen=false;mapBox.style.display='none';if(!ended)paused=false}
+  mapBox.querySelector('#mIst').onclick=()=>{mapIst=!mapIst;mapBox.querySelector('#mIst').textContent=mapIst?'🏘️ Mahalle haritası':'🌍 İstanbul haritası';mapBox.querySelector('#mAct').innerHTML='';mapBox.querySelector('#mInfo').innerHTML=mapIst?'Şu an <b>'+esc(DNM)+'</b> ilçesindesin 🐱. Başka ilçeye gitmek için Çık → İstanbul Macerası haritasından seç.':'Bir arkadaşına ya da kafese dokun.';drawMap()};
   mapBox.querySelector('#mX').onclick=closeMap;mapBox.addEventListener('pointerdown',e=>{if(e.target===mapBox)closeMap()});
   /* yardım menüsü */
   function openHelp(){if(paused)return;paused=true;jx=jy=0;const pn=$('panel');pn.style.display='block';
