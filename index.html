@@ -42,7 +42,7 @@ h1,h2{margin:0;line-height:1.05}
 <main id="app" aria-live="polite"><h1>My Cat</h1><p>Oyun yükleniyor…</p></main>
 <script>
 {
-const APP_VERSION='15';
+const APP_VERSION='16';
 let inAdv=false;
 /* otomatik güncelleme: GitHub'daki yeni sürümü fark edip kendini yeniler */
 try{if(/github\.io$/.test(location.hostname)){
@@ -445,8 +445,7 @@ function evoScreen(){const a=animal(S.ani),cur=stageOf(S.lv);
   <section class="card"><b>Tüm Süper formlar</b><div class="g3" style="margin-top:8px">${ANIMALS.filter(x=>!x.human).map(x=>`<div style="text-align:center">${draw(x.id,5,90)}<div class="small" style="font-weight:800">${esc(x.sup)}</div></div>`).join('')}</div></section>`;
   back.onclick=home;
 }
-function multiScreen(){
-  app.innerHTML=top('Arkadaşla oyna')+`<section class="card"><b>Bu önizlemede henüz kapalı</b><p class="small">Takım yarışı, takım içi sesli sohbet ve serbest oyun telefonları birbirine bağlayan bir sunucu ister. Bir sonraki adımda eklenecek.</p></section>`;back.onclick=home}
+function multiScreen(){gFrom=home;groupScreen()}
 
 function startChapter(){G={...makeChapter(S.ch),i:0,tries:[],gained:0,stage0:stageOf(S.lv)};task()}
 function task(){
@@ -673,7 +672,7 @@ function advScreen(){
       <div style="display:flex;flex-wrap:wrap;gap:6px">${DISTRICTS.map((d,i)=>`<span style="border-radius:10px;padding:2px 8px;font-size:13px;font-weight:700;background:${i===0?'#FFC93C':'rgba(255,255,255,.12)'};color:${i===0?'#1B2A4A':'#9DB2D8'}">${esc(d[1])}</span>`).join('')}</div>
     </section>
 `;
-    back.onclick=home;grp.onclick=groupScreen;exq.onclick=()=>{exl.style.display=exl.style.display==='flex'?'none':'flex'};
+    back.onclick=home;grp.onclick=()=>{gFrom=advScreen;groupScreen()};exq.onclick=()=>{exl.style.display=exl.style.display==='flex'?'none':'flex'};
     app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{b.disabled=true;b.textContent='Yükleniyor…';loadThree(()=>startAdv(+b.dataset.ex,{explore:true}),()=>{b.disabled=false;b.textContent='Yüklenemedi, tekrar dene'})});
     app.querySelectorAll('.lvb').forEach(b=>b.onclick=()=>{sel=+b.dataset.n;render()});
     go3d.onclick=()=>{try{const d=document.documentElement;if(d.requestFullscreen&&!/iPhone|iPad|iPod/.test(navigator.userAgent))d.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
@@ -1603,27 +1602,28 @@ const NET={uid:null,nick:null,db:null,off:0,_p:null,_room:null,_g:null,
       this.where('Fatih · oyunda');return g})},
   leaveGame(){if(this._g){try{this._g.leave()}catch(e){}this._g=null;this.where('Lobide')}}
 };
-let gOffs=[];const gOff=()=>{gOffs.forEach(f=>{try{f()}catch(e){}});gOffs=[]};
+let gOffs=[],gFrom=null;const gBack=()=>(gFrom||advScreen)();const gOff=()=>{gOffs.forEach(f=>{try{f()}catch(e){}});gOffs=[]};
 function parseCfg(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)return null;let j=m[0].replace(/\/\/.*$/gm,'').replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}');
   try{const o=JSON.parse(j);return o.apiKey&&o.databaseURL?o:null}catch(e){return null}}
 function groupScreen(){gOff();
   const head=()=>top('Grup Oyunu');
-  if(!fbCfg()){app.innerHTML=head()+`<section class="card" style="display:flex;flex-direction:column;gap:8px">
-      <b style="font-size:20px">Grup oyunu için kurulum gerekli</b>
+  if(!fbCfg()){app.innerHTML=head()+`<section class="card" style="text-align:center;display:flex;flex-direction:column;gap:8px"><div style="font-size:54px">👫</div><b style="font-size:22px">Grup oyunu çok yakında!</b><div class="small">Arkadaşlarınla takma adla buluşup birlikte oynayabileceksin. Şimdilik tek başına maceraya devam et.</div><button class="btn b-coral" id="gHm">Maceraya dön</button></section>
+    <details class="card"><summary class="small" style="cursor:pointer">Kurulum (oyun sahibi için)</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+      <b style="font-size:18px">Grup oyunu için kurulum gerekli</b>
       <div class="small">Telefonların birbirini takma adla bulması için oyunun bir Firebase projesine bağlanması gerekiyor. Bu kurulumu oyunun sahibi bir kez yapar.</div>
       <div class="small">Firebase’deki <b>firebaseConfig</b> bilgisini (apiKey, databaseURL… olan kısım) buraya yapıştır:</div>
       <textarea id="gCfg" rows="6" aria-label="Firebase ayarları" style="width:100%;font:13px monospace;border:2px solid #CFE3F5;border-radius:14px;padding:10px"></textarea>
-      <button class="btn b-coral" id="gCs">Kaydet ve bağlan</button><div id="gCm" class="small" style="color:#C25E00;font-weight:700"></div></section>`;
-    back.onclick=advScreen;
+      <button class="btn b-coral" id="gCs">Kaydet ve bağlan</button><div id="gCm" class="small" style="color:#C25E00;font-weight:700"></div></div></details>`;
+    back.onclick=gBack;gHm.onclick=advScreen;
     gCs.onclick=()=>{const o=parseCfg(gCfg.value);if(!o){gCm.textContent='Ayarlar okunamadı. apiKey ve databaseURL olmalı.';return}try{localStorage.setItem('mycat-fb',JSON.stringify(o))}catch(e){}groupScreen()};return}
-  app.innerHTML=head()+'<section class="card" style="text-align:center">Arkadaş sunucusuna bağlanılıyor…</section>';back.onclick=()=>{gOff();advScreen()};
-  NET.load().then(()=>NET.nick?gMain():gNick()).catch(e=>{app.innerHTML=head()+`<section class="card" style="text-align:center;display:flex;flex-direction:column;gap:8px"><b>Bağlanılamadı</b><div class="small">${esc(e.message||'')}</div><button class="btn b-coral" id="gRt">Tekrar dene</button></section>`;back.onclick=advScreen;gRt.onclick=groupScreen})}
+  app.innerHTML=head()+'<section class="card" style="text-align:center">Arkadaş sunucusuna bağlanılıyor…</section>';back.onclick=()=>{gOff();gBack()};
+  NET.load().then(()=>NET.nick?gMain():gNick()).catch(e=>{app.innerHTML=head()+`<section class="card" style="text-align:center;display:flex;flex-direction:column;gap:8px"><b>Bağlanılamadı</b><div class="small">${esc(e.message||'')}</div><button class="btn b-coral" id="gRt">Tekrar dene</button></section>`;back.onclick=gBack;gRt.onclick=groupScreen})}
 function gNick(){app.innerHTML=top('Grup Oyunu')+`<section class="card" style="display:flex;flex-direction:column;gap:8px;text-align:center">
     <div style="font-size:54px">${ANIEMO[S.ani]||'🐱'}</div><b style="font-size:22px">Takma adını seç</b>
     <div class="small">Arkadaşların seni bu adla bulacak. Gerçek adını ve soyadını yazma, eğlenceli bir ad seç (örn. PamukEla).</div>
     <input id="gN" maxlength="16" aria-label="Takma ad" placeholder="Takma ad" value="${esc(NET.nick||'')}" style="font:800 22px 'Baloo 2',sans-serif;border:2px solid #CFE3F5;border-radius:14px;padding:10px;text-align:center;color:#5639D6">
     <button class="btn b-green" id="gNs">Kaydet</button><div id="gNm" class="small" style="color:#C25E00;font-weight:700;min-height:20px"></div></section>`;
-  back.onclick=()=>{gOff();advScreen()};
+  back.onclick=()=>{gOff();gBack()};
   gNs.onclick=async()=>{gNs.disabled=true;gNm.textContent='';try{await NET.setNick(gN.value);gMain()}catch(e){gNm.textContent=e.message;gNs.disabled=false}}}
 function gMain(){gOff();const T0=NET.now();
   app.innerHTML=top('Grup Oyunu')+`
@@ -1635,7 +1635,7 @@ function gMain(){gOff();const T0=NET.now();
      <div id="gFm" class="small" style="font-weight:700;min-height:18px"></div><div id="gFl"></div></section>
    <section class="card" style="background:#1B2A4A;color:#fff"><b>İstanbul haritası · arkadaşların nerede?</b><div id="gMap" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></section>
    <div class="small" style="text-align:center">🔒 Sadece eklediğin arkadaşlarla oynarsın. Yazılı sohbet yok, hazır İngilizce mesajlar var.</div>`;
-  back.onclick=()=>{gOff();advScreen()};gNc.onclick=gNick;
+  back.onclick=()=>{gOff();gBack()};gNc.onclick=gNick;
   const fl={},fu={},fw={};let myRoom=null;
   const renderF=()=>{const ids=Object.keys(fl);
     gFl.innerHTML=ids.length?ids.map(id=>{const f=fl[id],u=fu[id]||{},on=u.on;
