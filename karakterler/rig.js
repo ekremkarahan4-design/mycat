@@ -1,5 +1,5 @@
 /* ---------- Blender'da üretilen iskeletli karakterler (karakterler.js) ---------- */
-const RIGD={},RIGG={},RIGS=new Set(),RID={girl:'insan_cocuk',boy:'insan_cocuk'};
+const RL={x:0,z:0,kab:9,g:1,t:0};const RIGD={},RIGG={},RIGS=new Set(),RID={girl:'insan_cocuk',boy:'insan_cocuk'};
 const hasRig=id=>!!(window.MYCAT_MODELS&&window.THREE&&window.MYCAT_MODELS[RID[id]||id]);
 function rigParts(k){if(RIGD[k])return RIGD[k];const m=window.MYCAT_MODELS[k],o={};m.parts.forEach(p=>{const b=atob(p.d),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);const B=u.buffer,n=p.n;let q=0;
     const P=new Int16Array(B,0,n*3);q=n*6;const N=new Int8Array(B,q,n*3);q+=n*3;const C=new Uint8Array(B,q,n*4);q+=n*4;const I=new Uint8Array(B,q,n*4);q+=n*4;const W=new Uint8Array(B,q,n*4);q+=n*4;q+=q%2;const F=new Uint16Array(B,q,p.t*3);(o[p.ad]=o[p.ad]||[]).push({n,t:p.t,s:p.s,P,N,C,I,W,F,k:p.ad==='ayakkabi'||p.ad.startsWith('sac')?2:1})});return RIGD[k]=o}
@@ -44,10 +44,10 @@ function makeRig(id,look,o){o=o||{};const T=window.THREE,k=o.npc?(o.kid?'insan_c
     if(of==='elbise')li.push(['bacak',ten]);else if(n&&n.etek&&!o.kid)li.push(['bacak',n.corap||ten]);
     const alt=n?n.alt:of==='esofman'?oc:0x3A4F72;if(of!=='elbise'){const pl=[[n&&n.etek&&!o.kid?'etek':'pantolon',alt]];put(rigGeo(k,pl,JSON.stringify(pl)),clothMat(n&&n.etek||of==='esofman'?0:3))}
     if(n&&n.canta)li.push(['canta',n.cantaR||0x4A5A3C]);put(rigGeo(k,cl,JSON.stringify(cl)),clothMat(ds));
-    put(rigGeo(k,li,JSON.stringify(li)),mt.body);put(rigGeo(k,[['goz']],'goz'),mt.eye,false);const hl=(n&&!o.kid&&n.sakal?[['sac_sakal',hc]]:[]).concat(n&&!o.kid&&n.biyik?[['sac_biyik',hc]]:[],[[st==='sapka'?'sapka':'sac_'+st,st==='sapka'?(n&&n.sapR||oc):hc]]);put(rigGeo(k,hl,JSON.stringify(hl)),mt.hair);
+    put(rigGeo(k,li,JSON.stringify(li)),mt.body);put(rigGeo(k,[['goz']],'goz'),mt.eye,false).userData.kucuk=1;const hl=(n&&!o.kid&&n.sakal?[['sac_sakal',hc]]:[]).concat(n&&!o.kid&&n.biyik?[['sac_biyik',hc]]:[],[[st==='sapka'?'sapka':'sac_'+st,st==='sapka'?(n&&n.sapR||oc):hc]]);put(rigGeo(k,hl,JSON.stringify(hl)),mt.hair);
     if(st==='sapka'){const h2=[['sac_kisa',hc]];put(rigGeo(k,h2,JSON.stringify(h2)),mt.hair)}
   }else{const geo=rigGeo(k,[['govde']],'g'),N=o.fur==null?5:o.fur,key=inf.tuy+'|'+N;const fm=mt.fur[key]||(mt.fur[key]=Array.from({length:N+1},(_,i)=>furMat(N?i/N:0,inf.tuy)));put(geo,fm[0]);for(let i=1;i<=N;i++){const m=put(geo,fm[i],false);m.renderOrder=i}
-    put(rigGeo(k,[['goz']],'goz'),mt.eye,false);if(rigParts(k).biyik)put(rigGeo(k,[['biyik']],'b'),mt.hair,false)}
+    put(rigGeo(k,[['goz']],'goz'),mt.eye,false).userData.kucuk=1;if(rigParts(k).biyik)put(rigGeo(k,[['biyik']],'b'),mt.hair,false)}
   /* aksesuarlar */
   const at=(bn,m,x,y,z)=>{const v=D.bones.find(b=>b[0]===bn)[2];m.position.set(x-v[0],y-v[1],z-v[2]);m.castShadow=true;B[bn].add(m);return m},MS=(c,r,me)=>{const m=new T.MeshStandardMaterial({roughness:r==null?0.8:r,metalness:me||0});m.color.setRGB(...hexL(c));return m},me=(ge,ma)=>new T.Mesh(ge,ma);
   const hc=inf.bas,R=inf.basr,ge=inf.goz,an=!hum,top=hc[1]+R*(an?0.72:0.52),hr=R*(an?0.62:1.04),hz=hc[2]-(an?R*0.12:R*0.08);
@@ -69,7 +69,9 @@ function makeRig(id,look,o){o=o||{};const T=window.THREE,k=o.npc?(o.kid?'insan_c
   g.userData.legs=leg.map(n=>B[n]);g.userData.human=hum;if(hum){g.userData.L=[B.bacak_sol,B.bacak_sag,B.kol_sol,B.kol_sag];B.kol_sol.rotation.z=-0.05;B.kol_sag.rotation.z=0.05}
   g.userData.rig={B,hum,dik:!!inf.dik,t:Math.random()*9,low:leg.map(n=>B[{bacak_sol:'diz_sol',bacak_sag:'diz_sag',kol_sol:'dirsek_sol',kol_sag:'dirsek_sag'}[n]||n+'2']),pr:[0,0,0,0]};RIGS.add(g);return g}
 /* diz, kuyruk, baş: her karede küçük canlı hareketler */
-function rigTick(dt){RIGS.forEach(g=>{let p=g;while(p.parent)p=p.parent;if(!p.isScene){if(g.userData.rig.seen)RIGS.delete(g);return}const r=g.userData.rig,B=r.B;r.seen=1;r.t+=dt;let mv=0;
+/* uzaklığa göre sadeleştir: kürk katmanı, gölge, küçük parçalar */
+function rigLod(g){const e=g.matrixWorld.elements,d=Math.hypot(e[12]-RL.x,e[14]-RL.z),n=d<10?RL.kab:d<18?Math.min(3,RL.kab):d<32?1:0;let m=0;g.children.forEach(c=>{if(c.isMesh)m=Math.max(m,c.renderOrder)});if(m<1)m=1;const ad=Math.max(1,Math.round(m/Math.max(1,n)));g.children.forEach(c=>{if(!c.isMesh)return;if(c.renderOrder>0)c.visible=n>0&&(c.renderOrder%ad===0||c.renderOrder===m);else{if(c.userData.sh==null)c.userData.sh=c.castShadow;c.castShadow=c.userData.sh&&d<22;if(c.userData.kucuk)c.visible=d<26}})}
+function rigTick(dt){RL.t-=dt;const lod=RL.t<=0;if(lod)RL.t=0.3;RIGS.forEach(g=>{let p=g;while(p.parent)p=p.parent;if(!p.isScene){if(g.userData.rig.seen)RIGS.delete(g);return}if(lod)rigLod(g);const r=g.userData.rig,B=r.B;r.seen=1;r.t+=dt;let mv=0;
     g.userData.legs.forEach((l,i)=>{const v=(l.rotation.x-r.pr[i])/Math.max(dt,0.008);r.pr[i]=l.rotation.x;mv+=Math.abs(v);const w=r.low[i];if(!w)return;const arm=r.hum&&i>1,tg=arm?-0.18-Math.min(0.7,Math.abs(l.rotation.x)*0.7):Math.min(1.1,Math.max(0,-v)*0.14)+(l.rotation.x>0?l.rotation.x*0.35:0);w.rotation.x+=(tg-w.rotation.x)*Math.min(1,dt*14)});
     const s=Math.sin(r.t*1.7),m=Math.min(1,mv/12);if(B.kuyruk1){B.kuyruk1.rotation.y=s*0.22;if(B.kuyruk2)B.kuyruk2.rotation.y=Math.sin(r.t*1.7-0.7)*0.28;if(B.kuyruk3)B.kuyruk3.rotation.y=Math.sin(r.t*1.7-1.4)*0.34;B.kuyruk1.rotation.x=m*0.35}
     if(B.bas){B.bas.rotation.y=(1-m)*Math.sin(r.t*0.55)*0.22;B.bas.rotation.x=Math.sin(r.t*1.7)*0.02+(r.hum?0:m*0.10)}
