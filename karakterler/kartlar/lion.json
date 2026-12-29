@@ -1,0 +1,21 @@
+{
+  "id": "lion",
+  "ad": "Leo",
+  "cins": "Aslan",
+  "kisilik": "Gururlu, koruyucu",
+  "tur": "dört ayaklı",
+  "bas": 1.08,
+  "bacak": 1.05,
+  "govde": 1.12,
+  "burun": 1.5,
+  "kulak": "yuvarlak",
+  "kulak_boy": 1.0,
+  "kuyruk": "aslan",
+  "tuy": 0.05,
+  "renk": "#BE965A",
+  "renk2": "#5E3A1C",
+  "karin": "#DCC39A",
+  "goz": "#A8752A",
+  "burun_renk": "#5A3A32",
+  "desen": "aslan"
+}

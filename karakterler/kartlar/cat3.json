@@ -1,0 +1,21 @@
+{
+  "id": "cat3",
+  "ad": "Duman",
+  "cins": "Gri tekir",
+  "kisilik": "Sakin, akıllı",
+  "tur": "dört ayaklı",
+  "bas": 1.0,
+  "bacak": 1.0,
+  "govde": 1.0,
+  "burun": 1.0,
+  "kulak": "sivri",
+  "kulak_boy": 1.0,
+  "kuyruk": "kedi",
+  "tuy": 0.055,
+  "renk": "#8B8880",
+  "renk2": "#45433F",
+  "karin": "#CFCAC0",
+  "goz": "#8FA23C",
+  "burun_renk": "#B5786E",
+  "desen": "tekir"
+}

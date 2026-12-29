@@ -1,0 +1,21 @@
+{
+  "id": "fox",
+  "ad": "Fino",
+  "cins": "Kızıl tilki",
+  "kisilik": "Kurnaz, şakacı",
+  "tur": "dört ayaklı",
+  "bas": 1.0,
+  "bacak": 1.08,
+  "govde": 0.9,
+  "burun": 1.75,
+  "kulak": "sivri",
+  "kulak_boy": 1.15,
+  "kuyruk": "tilki",
+  "tuy": 0.075,
+  "renk": "#B9622B",
+  "renk2": "#2A1D17",
+  "karin": "#EFE6DA",
+  "goz": "#B07A2A",
+  "burun_renk": "#1C1614",
+  "desen": "tilki"
+}

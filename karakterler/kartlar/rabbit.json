@@ -1,0 +1,21 @@
+{
+  "id": "rabbit",
+  "ad": "Zıpzıp",
+  "cins": "Yaban tavşanı",
+  "kisilik": "Çevik, heyecanlı",
+  "tur": "dört ayaklı",
+  "bas": 0.98,
+  "bacak": 0.8,
+  "govde": 1.05,
+  "burun": 0.95,
+  "kulak": "uzun",
+  "kulak_boy": 1.0,
+  "kuyruk": "ponpon",
+  "tuy": 0.07,
+  "renk": "#94795A",
+  "renk2": "#5C4632",
+  "karin": "#E4D9C8",
+  "goz": "#3A2417",
+  "burun_renk": "#B98A80",
+  "desen": "tavsan"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "panda",
+  "ad": "Bambu",
+  "cins": "Dev panda yavrusu",
+  "kisilik": "Tembel ama çok güçlü",
+  "tur": "dört ayaklı",
+  "bas": 1.22,
+  "bacak": 0.82,
+  "govde": 1.42,
+  "burun": 1.15,
+  "kulak": "yuvarlak",
+  "kulak_boy": 1.0,
+  "kuyruk": "kısa",
+  "tuy": 0.085,
+  "renk": "#EFEBE2",
+  "renk2": "#201D1B",
+  "karin": "#EFEBE2",
+  "goz": "#2A1B12",
+  "burun_renk": "#1C1816",
+  "desen": "panda"
+}

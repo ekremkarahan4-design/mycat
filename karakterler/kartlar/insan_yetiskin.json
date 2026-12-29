@@ -1,0 +1,12 @@
+{
+  "id": "insan_yetiskin",
+  "ad": "İstanbullular",
+  "cins": "Yetişkin",
+  "kisilik": "Fırıncı, eczacı, öğretmen, turist…",
+  "tur": "insan",
+  "boy": 2.36,
+  "bas_oran": 0.146,
+  "kalca": 0.515,
+  "omuz": 0.826,
+  "omuz_gen": 0.09
+}

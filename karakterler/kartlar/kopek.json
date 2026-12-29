@@ -1,0 +1,21 @@
+{
+  "id": "kopek",
+  "ad": "Karamel",
+  "cins": "Golden Retriever",
+  "kisilik": "Kaybolur ama hep geri döner",
+  "tur": "dört ayaklı",
+  "bas": 1.0,
+  "bacak": 1.05,
+  "govde": 1.0,
+  "burun": 1.75,
+  "kulak": "sarkik",
+  "kulak_boy": 1.0,
+  "kuyruk": "tilki",
+  "tuy": 0.075,
+  "renk": "#B98B55",
+  "renk2": "#8A6236",
+  "karin": "#DDBF93",
+  "goz": "#4A2E18",
+  "burun_renk": "#1C1614",
+  "desen": "duz"
+}
