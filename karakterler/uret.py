@@ -69,6 +69,7 @@ def weights(shape,V,bones,soft=.05):
         j=bones.index(b);D[:,j]=np.minimum(D[:,j],f(V))
     W=np.exp(-(D-D.min(1)[:,None])/soft);return W
 def pack(W):
+    W=np.nan_to_num(W,nan=0.,posinf=0.);W[W.sum(1)<1e-6,0]=1;
     ix=np.argsort(-W,1)[:,:4]
     if ix.shape[1]<4:ix=np.pad(ix,((0,0),(0,4-ix.shape[1])))
     w=np.take_along_axis(W,ix,1);w[w<.02]=0;w/=w.sum(1)[:,None];wi=np.round(w*255).astype(int);wi[:,0]+=255-wi.sum(1);return ix.astype(np.uint8),wi.astype(np.uint8)
@@ -84,7 +85,7 @@ def ao(V,F,N,ground=True,dist=.9,rays=40):
             x=t.ray_cast(o,Vector(r),dist)
             w=r@N[i];c+=w
             if x[0] is not None:h+=w*(1-x[3]/dist)
-        out[i]=1-h/c
+        out[i]=1-h/max(c,1e-6)
     return out
 def noise(P,s,seed=0):
     r=np.random.default_rng(seed);t=np.zeros(len(P))
@@ -247,7 +248,7 @@ def human(c):
     h=lambda x,y,z:hc+A(x,y,z)*r
     parts=[]
     def emit(name,s,res,tris,colf,disp=None,soft=.05,sm=1):
-        tris=int(tris*(.75 if kid else .5))
+        tris=int(tris*(.75 if kid else .85 if name=='bas' else .5))
         V,F,N=mesh(s,res,tris,disp,sm);C=np.broadcast_to(colf(V,N) if callable(colf) else colf,V.shape).copy();parts.append([name,V,F,N,C,np.zeros(len(V)),weights(s,V,bones,soft)])
     W1=A(1,1,1)
     # baş
@@ -256,16 +257,16 @@ def human(c):
     for x in(-1,1):
         s.add(ell(h(.10*x,-.29,.82),A(.075,.065,.09)*r),'bas',k=.05*r);s.add(ell(h(.36*x,-.30,.56),A(.24,.22,.22)*r),'bas',k=.18*r);s.add(ell(h(.31*x,.02,.80),A(.19,.12,.16)*r),'bas',k=.09*r,sub=True);s.add(ell(h(.30*x,.19,.70),A(.24,.06,.13)*r),'bas',k=.10*r)
         s.add(ell(h(.78*x,-.10,-.04),A(.07,.21,.14)*r,-.2),'bas',k=.05*r)
-        s.add(ell(h(.31*x,.105 if not kid else .125,.745),A(.175,.050,.11)*r),'bas',k=.02*r);s.add(ell(h(.31*x,-.105,.745),A(.15,.022,.08)*r),'bas',k=.03*r)
+        s.add(ell(h(.31*x,.105 if not kid else .125,.745),A(.180,.062 if not kid else .052,.115)*r),'bas',k=.02*r);s.add(ell(h(.31*x,-.105,.745),A(.155,.032,.085)*r),'bas',k=.03*r)
     s.add(ell(h(0,-.525,.76),A(.17,.036,.09)*r),'bas','dudak',k=.03*r);s.add(ell(h(0,-.60,.745),A(.145,.048,.09)*r),'bas','dudak',k=.03*r)
     s.add(cap((0,sy-.02*u,-.02*u),h(0,-.55,-.10),.082*u*(1.1 if not kid else 1.0),.40*r),'bas',k=.05*u)
     def hcol(V,N):
-        q=(V-hc)/r;C=region(s,V,dict(renk=W1,dudak=A(.86,.62,.60)),.02*r);st=lambda a,b_,t:np.clip((t-a)/(b_-a),0,1)
+        q=(V-hc)/r;C=region(s,V,dict(renk=W1,dudak=A(.90,.71,.69)),.02*r);st=lambda a,b_,t:np.clip((t-a)/(b_-a),0,1)
         for x in(-1,1):m=st(1,.2,np.linalg.norm((q-A(.44*x,-.30,.68))/A(.26,.2,.3),axis=1));C=C*(1-m[:,None]*A(.0,.09,.08))
         m=st(.03,.008,np.abs(q[:,1]+.562))*(np.abs(q[:,0])<.21)*(q[:,2]>.6);C*=1-m[:,None]*.45;return C
     emit('bas',s,r*.055,5200,hcol,sm=1)
     for x in(-1,1):
-        v,f,n,k=ball(h(.31*x,-.010,.655 if not kid else .652),(.158 if not kid else .178)*r,[A(.02,.015,.01),A(.36,.21,.11),A(.93,.92,.90)],(.03*x,0,1),16);w=np.zeros((len(v),10));w[:,1]=1;parts.append(['goz',v,f,n,k,np.zeros(len(v)),w])
+        v,f,n,k=ball(h(.31*x,-.010,.655 if not kid else .652),(.152 if not kid else .176)*r,[A(.02,.015,.01),A(.36,.21,.11),A(.93,.92,.90)],(.03*x,0,1),16);w=np.zeros((len(v),10));w[:,1]=1;parts.append(['goz',v,f,n,k,np.zeros(len(v)),w])
     s=Shape()
     for x in(-1,1):s.add(cap(h(.17*x,.235,.835),h(.34*x,.295,.79),.020*r,.026*r),'bas',k=.02);s.add(cap(h(.34*x,.295,.79),h(.50*x,.235,.67),.026*r,.010*r),'bas',k=.01)
     emit('kas',s,r*.022,500,W1,sm=0)
@@ -292,12 +293,12 @@ def human(c):
         s.add(cap((lx*x*.86,hy-.03*u,0),(lx*x*1.02,kn,.015*u),.100*u,.078*u),'bacak_'+n,k=.05*u);s.add(cap((lx*x*1.02,kn,.015*u),(lx*x*1.03,an*1.25,-.012*u),.082*u,.066*u),'diz_'+n,k=.05*u)
     emit('pantolon',s,.0155*u,2400,W1,fold(.007,3),.06)
     # üstler
-    def torso(s,infl=1.):
-        cy=(hy+sy)/2;fm=0 if kid else .012;s.add(cap((0,sy-.15*u,.0),(0,hy+.10*u,.006*u),.146*u*infl,.148*u*infl,(1.10+fm*3,1,.82)),'kok');s.add(ell((0,hy+.03*u,.0),A(.178,.135,.136)*u*infl),'kok',k=.10*u);s.add(ell((0,hy-.055*u,.0),A(.172,.05,.132)*u*infl),'kok',k=.05*u);[s.add(cap((sw*.15*x,sy-.045*u,-.012*u),(sw*.98*x,sy-.085*u,-.012*u),.062*u*infl,.060*u*infl),'kok',k=.08*u) for x in(-1,1)];s.add(cap((0,sy-.05*u,-.01*u),(0,sy+.012*u,-.012*u),.095*u,.080*u),'kok',k=.05*u)
-    def sleeve(s,long):
+    def torso(s,infl=1.,neck=True):
+        cy=(hy+sy)/2;fm=0 if kid else .012;s.add(cap((0,sy-.15*u,.0),(0,hy+.10*u,.006*u),.146*u*infl,.148*u*infl,(1.10+fm*3,1,.82)),'kok');s.add(ell((0,hy+.03*u,.0),A(.178,.135,.136)*u*infl),'kok',k=.10*u);s.add(ell((0,hy-.055*u,.0),A(.172,.05,.132)*u*infl),'kok',k=.05*u);[s.add(cap((sw*.15*x,sy-.045*u,-.012*u),(sw*.98*x,sy-.085*u,-.012*u),.062*u*infl,.060*u*infl),'kok',k=.08*u) for x in(-1,1)];neck and s.add(cap((0,sy-.05*u,-.01*u),(0,sy+.012*u,-.012*u),.095*u,.080*u),'kok',k=.05*u)
+    def sleeve(s,long,f=1.):
         for x,n in((-1,'sol'),(1,'sag')):
             X=ax*x
-            if long:s.add(cap((X*.90,sy-.095*u,-.01),(X*1.14,el,-.02*u),.078*u,.066*u),'kol_'+n,k=.05*u);s.add(cap((X*1.14,el,-.02*u),(X*1.18,wr+.01*u,.03*u),.066*u,.052*u),'dirsek_'+n,k=.04*u)
+            if long:s.add(cap((X*.90,sy-.095*u,-.01),(X*1.14,el,-.02*u),.078*u*f,.066*u*f),'kol_'+n,k=.05*u);s.add(cap((X*1.14,el,-.02*u),(X*1.18,wr+.01*u,.03*u),.066*u*f,.052*u*f),'dirsek_'+n,k=.04*u)
             else:s.add(cap((X*.90,sy-.095*u,-.01),(X*1.10,el+(sy-el)*.42,-.015*u),.078*u,.074*u),'kol_'+n,k=.05*u)
     s=Shape();torso(s);sleeve(s,False);emit('ust_kisa',s,.0145*u,2600,W1,fold(.006,11))
     s=Shape();torso(s,1.03);sleeve(s,True);emit('ust_uzun',s,.0145*u,3200,W1,fold(.0075,21))
@@ -305,6 +306,25 @@ def human(c):
         s=Shape();torso(s);sleeve(s,False);s.add(cap((0,hy+.12*u,0),(0,kn+.04*u,.01),.13*u,.285*u,(1,1,.86)),'kok',k=.07*u)
         s.add(ell((0,kn-.12*u,.0),A(.34,.155,.31)*u),'kok',k=.02*u,sub=True)
         emit('elbise',s,.0165*u,3000,W1,lambda p:np.sin(np.arctan2(p[:,0],p[:,2])*11)*.012*u*np.clip((hy+.1*u-p[:,1])/(.4*u),0,1)+fold(.004,5)(p),.05)
+    s=Shape();s.add(cap((0,sy-.012*u,-.012*u),(0,sy+.040*u,-.020*u),.112*u,.099*u),'kok');s.add(cap((0,sy-.05*u,-.012*u),(0,sy+.09*u,-.022*u),.090*u,.082*u),'kok',k=.006*u,sub=True);s.add(cap((0,sy+.05*u,.10*u),(0,sy-.03*u,.12*u),.050*u,.012*u),'kok',k=.01*u,sub=True)
+    for x in(-1,1):s.add(cap((.030*x*u,sy-.005*u,.092*u),(.062*x*u,sy-.050*u,.108*u),.016*u,.008*u),'kok',k=.012*u)
+    emit('yaka',s,.0062*u,2600,W1,sm=1)
+    s=Shape();s.add(ell((0,sy-.25*u,-.215*u),A(.155,.200,.085)*u),'kok');s.add(ell((0,sy-.32*u,-.285*u),A(.110,.100,.050)*u),'kok',k=.02*u)
+    for x in(-1,1):s.add(cap((.105*x*u,sy-.055*u,-.10*u),(.110*x*u,sy-.035*u,.055*u),.020*u,.020*u),'kok',k=.01*u);s.add(cap((.110*x*u,sy-.035*u,.055*u),(.125*x*u,sy-.30*u,.125*u),.020*u,.018*u),'kok',k=.01*u);s.add(cap((.125*x*u,sy-.30*u,.125*u),(.17*x*u,sy-.38*u,-.12*u),.016*u,.014*u),'kok',k=.01*u)
+    emit('canta',s,.013*u,1800,W1,fold(.004,31))
+    if not kid:
+        def open_(s,bot):s.add(cap((0,sy-.0*u,.145*u),(0,sy-.27*u,.185*u),.090*u,.075*u),'kok',k=.008*u,sub=True);s.add(cap((0,sy-.27*u,.185*u),(0,bot,.205*u),.075*u,.100*u),'kok',k=.008*u,sub=True)
+        def lapel(s):
+            for x in(-1,1):s.add(cap((.080*x*u,sy+.012*u,.030*u),(.100*x*u,sy-.13*u,.128*u),.024*u,.026*u,(1,1,.6)),'kok',k=.012*u);s.add(cap((.100*x*u,sy-.13*u,.128*u),(.050*x*u,sy-.30*u,.142*u),.026*u,.010*u,(1,1,.6)),'kok',k=.012*u)
+        s=Shape();torso(s,1.10,False);s.add(ell((0,hy-.09*u,0),A(.196,.085,.150)*u),'kok',k=.05*u);sleeve(s,True,1.12);open_(s,hy-.22*u);lapel(s);emit('ceket',s,.0105*u,6400,W1,fold(.0035,41))
+        s=Shape();torso(s,1.10,False);sleeve(s,True,1.12);s.add(cap((0,hy+.02*u,0),(0,kn+.10*u,.0),.165*u,.200*u,(1.12,1,.86)),'kok',k=.05*u);s.add(ell((0,kn-.10*u,0),A(.34,.15,.31)*u),'kok',k=.01*u,sub=True);open_(s,hy-.10*u);s.add(cap((0,hy-.05*u,.20*u),(0,kn-.1*u,.24*u),.055*u,.10*u),'kok',k=.01*u,sub=True);lapel(s);emit('onluk',s,.0115*u,6400,W1,fold(.0035,51))
+        s=Shape();torso(s,1.09,False);s.add(ell((0,hy-.05*u,0),A(.192,.075,.146)*u),'kok',k=.05*u);open_(s,hy-.2*u);emit('yelek',s,.0105*u,4200,W1,fold(.003,61))
+        s=Shape();s.add(cap((0,hy+.075*u,0),(0,kn+.03*u,.005),.150*u,.215*u,(1.10,1,.88)),'kok');s.add(ell((0,kn-.135*u,0),A(.36,.15,.33)*u),'kok',k=.015*u,sub=True)
+        emit('etek',s,.0145*u,3000,W1,lambda p:np.sin(np.arctan2(p[:,0],p[:,2])*13)*.010*u*np.clip((hy-p[:,1])/(.3*u),0,1)+fold(.004,71)(p),.05)
+        def sak(s):
+            s.add(ell(h(0,-.40,.13),A(.625,.60,.665)*r),'bas');s.add(ell(h(0,-.80,.40),A(.27,.22,.25)*r),'bas',k=.2*r);s.add(ell(h(0,.10,.45),A(1.1,.42,1.2)*r),'bas',k=.06*r,sub=True);s.add(ell(h(0,-.555,.90),A(.215,.095,.30)*r),'bas',k=.03*r,sub=True);s.add(ell(h(0,-.30,.95),A(.40,.16,.45)*r),'bas',k=.05*r,sub=True);s.add(ell(h(0,-.5,-.62),A(.95,.8,.62)*r),'bas',k=.05*r,sub=True)
+        def biy(s):
+            for x in(-1,1):s.add(cap(h(.02*x,-.425,.955),h(.17*x,-.455,.885),.050*r,.045*r),'bas');s.add(cap(h(.17*x,-.455,.885),h(.27*x,-.53,.79),.045*r,.018*r),'bas',k=.03*r)
     # saçlar
     strand=lambda f,am:(lambda p:np.sin(np.arctan2(p[:,0],p[:,2]-hc[2]+.0)*f+noise(p,14/u,9)*2.4)*am*r)
     def scalp(s,front=.30,vol=1.):
@@ -334,13 +354,13 @@ def human(c):
     if kid:hair('sac_orgu',orgu,2600);hair('sac_atkuyrugu',atk,2300);hair('sac_kivircik',kiv,3000,20,.01)
     else:
         def topuz(s):scalp(s);s.add(ell(h(0,.62,-.98),A(.34,.32,.30)*r),'bas',k=.05*r)
-        hair('sac_topuz',topuz,2000)
-        s=Shape();s.add(ell(h(0,.36,-.10),A(1.08,.90,1.20)*r),'bas');s.add(ell(h(0,-.36,-.1),A(1.4,.62,1.5)*r),'bas',k=.02*r,sub=True);s.add(ell(h(0,.30,.95),A(.66,.06,.42)*r,.18),'bas',k=.03*r);emit('sapka',s,r*.05,1200,W1)
+        hair('sac_topuz',topuz,2000);hair('sac_sakal',sak,2200,60,.010,.045);hair('sac_biyik',biy,700,40,.004,.03)
+        s=Shape();s.add(ell(h(0,.36,-.10),A(1.03,.82,1.15)*r),'bas');s.add(ell(h(0,-.36,-.1),A(1.4,.62,1.5)*r),'bas',k=.02*r,sub=True);s.add(ell(h(0,.30,.95),A(.66,.06,.42)*r,.18),'bas',k=.03*r);emit('sapka',s,r*.05,1200,W1)
     # ortam gölgesi: giyinik bütün üzerinden
     base=[p for p in parts if p[0] in('bas','kol','ayakkabi','pantolon','ust_uzun')];
     for p in parts:
         if p[0]=='goz':continue
-        others=[q for q in base if q[0]!=p[0] and not(p[0].startswith('ust') and q[0].startswith('ust')) and not(p[0]=='elbise' and q[0] in('ust_uzun','pantolon')) and not(p[0]=='bacak' and q[0]=='pantolon') and not(p[0]=='kol' and q[0]=='ust_uzun')];Vs=[p[1]];Fs=[p[2]];k=len(p[1])
+        others=[q for q in base if q[0]!=p[0] and not(p[0].startswith('ust') and q[0].startswith('ust')) and not(p[0]=='elbise' and q[0] in('ust_uzun','pantolon')) and not(p[0]=='bacak' and q[0]=='pantolon') and not(p[0]=='kol' and q[0]=='ust_uzun') and not(p[0] in('ceket','onluk','yelek','etek','yaka','canta') and q[0] in('ust_uzun','pantolon'))];Vs=[p[1]];Fs=[p[2]];k=len(p[1])
         for q in others:Vs.append(q[1]);Fs.append(q[2]+k);k+=len(q[1])
         a=ao_multi(p[1],p[3],np.concatenate(Vs),np.concatenate(Fs));p[4]=p[4]*(.5+.5*a[:,None])
     piv=dict(kok=(0,hy,0),bas=(0,sy+.03*u,-.01),bacak_sol=(-lx,hy,0),bacak_sag=(lx,hy,0),diz_sol=(-lx,kn,.01),diz_sag=(lx,kn,.01),kol_sol=(-ax*.90,sy-.095*u,-.01),kol_sag=(ax*.90,sy-.095*u,-.01),dirsek_sol=(-ax*1.14,el,-.02*u),dirsek_sag=(ax*1.14,el,-.02*u))
@@ -353,7 +373,7 @@ def ao_multi(V,N,AV,AF,dist=.35,rays=32):
             if r@N[i]<0:r=-r
             x=t.ray_cast(o,Vector(r),dist);w=r@N[i];c+=w
             if x[0] is not None:h+=w*(1-x[3]/dist)
-        out[i]=1-h/c
+        out[i]=1-h/max(c,1e-6)
     return out
 def main(only=None):
     os.makedirs(H+'/onizleme',exist_ok=True);os.makedirs(H+'/ara',exist_ok=True)

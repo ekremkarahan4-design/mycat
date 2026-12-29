@@ -5,7 +5,7 @@ function rigParts(k){if(RIGD[k])return RIGD[k];const m=window.MYCAT_MODELS[k],o=
     const P=new Int16Array(B,0,n*3);q=n*6;const N=new Int8Array(B,q,n*3);q+=n*3;const C=new Uint8Array(B,q,n*4);q+=n*4;const I=new Uint8Array(B,q,n*4);q+=n*4;const W=new Uint8Array(B,q,n*4);q+=n*4;q+=q%2;const F=new Uint16Array(B,q,p.t*3);(o[p.ad]=o[p.ad]||[]).push({n,t:p.t,s:p.s,P,N,C,I,W,F,k:p.ad==='ayakkabi'||p.ad.startsWith('sac')?2:1})});return RIGD[k]=o}
 const sl=v=>v<=0?0:Math.pow(v,2.2),hexL=h=>{const n=typeof h==='string'?parseInt(h.slice(1),16):h;return [sl((n>>16&255)/255),sl((n>>8&255)/255),sl((n&255)/255)]};
 /* seçilen parçaları tek ağda birleştir: [ad, renk çarpanı] */
-function rigGeo(k,list,key){const ck=k+'|'+key;if(RIGG[ck])return RIGG[ck];const T=window.THREE,D=rigParts(k),ps=[];list.forEach(([a,c,ym])=>(D[a]||[]).forEach(p=>{if(ym!=null){const lim=ym/p.s*32767,F=[];for(let i=0;i<p.t*3;i+=3)if(p.P[p.F[i]*3+1]<lim)F.push(p.F[i],p.F[i+1],p.F[i+2]);p=Object.assign({},p,{F,t:F.length/3})}ps.push([p,c?hexL(c):[1,1,1]])}));let n=0,t=0;ps.forEach(([p])=>{n+=p.n;t+=p.t});
+function rigGeo(k,list,key){const ck=k+'|'+key;if(RIGG[ck])return RIGG[ck];const T=window.THREE,D=rigParts(k),ps=[];list.forEach(([a,c,ym,xi,xo])=>(D[a]||[]).forEach(p=>{if(ym!=null){const lim=ym/p.s*32767,F=[];for(let i=0;i<p.t*3;i+=3)if(p.P[p.F[i]*3+1]<lim&&p.P[p.F[i+1]*3+1]<lim&&p.P[p.F[i+2]*3+1]<lim)F.push(p.F[i],p.F[i+1],p.F[i+2]);p=Object.assign({},p,{F,t:F.length/3})}if(xi!=null){const u=p.s/32767,F=[],ok=v=>{const x=Math.abs(p.P[v*3]*u);return x<xi&&p.P[v*3+2]>0||xo!=null&&x>xo};for(let i=0;i<p.t*3;i+=3)if(ok(p.F[i])&&ok(p.F[i+1])&&ok(p.F[i+2]))F.push(p.F[i],p.F[i+1],p.F[i+2]);p=Object.assign({},p,{F,t:F.length/3})}ps.push([p,c?hexL(c):[1,1,1]])}));let n=0,t=0;ps.forEach(([p])=>{n+=p.n;t+=p.t});
   const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),U=new Float32Array(n),I=new Uint16Array(n*4),W=new Float32Array(n*4),F=n>65535?new Uint32Array(t*3):new Uint16Array(t*3);let v=0,f=0;
   ps.forEach(([p,c])=>{for(let i=0;i<p.n;i++){for(let j=0;j<3;j++){P[(v+i)*3+j]=p.P[i*3+j]/32767*p.s;N[(v+i)*3+j]=p.N[i*3+j]/127;C[(v+i)*3+j]=sl(p.C[i*4+j]/255*p.k)*c[j]}U[v+i]=p.C[i*4+3]/255;for(let j=0;j<4;j++){I[(v+i)*4+j]=p.I[i*4+j];W[(v+i)*4+j]=p.W[i*4+j]/255}}for(let i=0;i<p.t*3;i++)F[f+i]=p.F[i]+v;v+=p.n;f+=p.t*3});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('fur',new T.BufferAttribute(U,1));g.setAttribute('skinIndex',new T.BufferAttribute(I,4));g.setAttribute('skinWeight',new T.BufferAttribute(W,4));g.setIndex(new T.BufferAttribute(F,1));g.computeBoundingSphere();return RIGG[ck]=g}
@@ -14,6 +14,18 @@ function furMat(h,len){const m=new THREE.MeshStandardMaterial({vertexColors:true
     s.vertexShader='attribute float fur;uniform float uH;uniform float uL;varying vec3 vB;varying float vF;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*uH*uL*fur;transformed.y-=uH*uH*uL*fur*0.45;transformed.z-=uH*uH*uL*fur*0.35;vB=position;vF=fur;');
     s.fragmentShader='uniform float uH;varying vec3 vB;varying float vF;\nfloat hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}\n'+s.fragmentShader.replace('#include <color_fragment>','vec3 q=vB*52.0;float r=hs(floor(q)+7.0);if(uH>0.0){if(vF<0.02)discard;float d=length(fract(q)-0.5);if(r<uH*0.92||d>0.78-uH*0.42)discard;}\n#include <color_fragment>\ndiffuseColor.rgb*=mix(0.62,1.16,uH)*(0.9+0.2*r)*(uH>0.0||vF<0.02?1.0:0.95);')};return m}
 let RM=null;const rigMats=()=>RM||(RM={body:new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.78}),eye:new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.04,metalness:0.05,envMapIntensity:1.6}),hair:new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.5}),fur:{}});
+/* kumaş: 0 düz, 1 çizgili, 2 kareli, 3 kot */
+const CLM={};function clothMat(k){if(CLM[k])return CLM[k];const m=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.88});m.defines=Object.assign(m.defines||{},{DESEN:k});m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vB;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;');
+    s.fragmentShader='varying vec3 vB;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+float w=sin(vB.y*420.0)*sin((vB.x+vB.z)*420.0);float fa=clamp(1.0-fwidth(vB.y)*110.0,0.0,1.0);diffuseColor.rgb*=1.0+0.09*w*fa;
+#if DESEN==1
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.80,0.79,0.75),smoothstep(-0.12,0.12,sin(vB.y*58.0)));
+#elif DESEN==2
+float px=smoothstep(0.25,0.4,sin(vB.x*52.0)),py=smoothstep(0.25,0.4,sin(vB.y*52.0));diffuseColor.rgb*=1.0-0.42*px-0.42*py*(1.0-0.4*px);diffuseColor.rgb+=0.16*step(0.985,sin(vB.x*52.0+1.9))+0.16*step(0.985,sin(vB.y*52.0+1.9));
+#elif DESEN==3
+diffuseColor.rgb*=1.0+0.22*sin((vB.y+vB.x*0.8+vB.z*0.8)*300.0)*fa;diffuseColor.rgb*=1.0+0.35*smoothstep(0.10,0.0,abs(vB.y-0.95))*step(0.05,vB.z);
+#endif
+`)};return CLM[k]=m}
 function rigCloth(c){const m=new THREE.MeshStandardMaterial({roughness:0.85,side:THREE.DoubleSide});if(c)m.color.setRGB(...hexL(c));else m.vertexColors=true;return m}
 const SKINT=[0xEDC2A2,0xDFAE8A,0xCB9470,0xAE7850];
 /* look: hero/oyuncu görünümü; o.npc: {ust,alt,sac,sacTip,ten,etek} */
@@ -24,9 +36,15 @@ function makeRig(id,look,o){o=o||{};const T=window.THREE,k=o.npc?(o.kid?'insan_c
   g.add(bones[0]);g.updateMatrixWorld(true);const sk=new T.Skeleton(bones);
   const put=(geo,mat,sh)=>{const m=new T.SkinnedMesh(geo,mat);m.bind(sk,new T.Matrix4());m.frustumCulled=false;m.castShadow=sh!==false;m.receiveShadow=true;g.add(m);return m};
   if(hum){const n=o.npc,ten=n?n.ten:(id==='boy'?SKINT[1]:SKINT[0]),oc=n?n.ust:(L.renkHex||'#C8574B'),hc=n?n.sac:(L.sacHex||'#3B2416'),st=n?n.sacTip:({kisa:'kisa',uzun:'uzun',orgu:'orgu',atkuyrugu:'atkuyrugu',kivircik:'kivircik'}[L.hair]||'kisa'),of=n?(n.kisa?'tisort':'uzun'):L.outfit;
-    const el=D.bones.find(b=>b[0]==='dirsek_sol')[2][1],ls=!(of==='tisort'||of==='elbise'),kl=rigParts(k).kol,mn=kl?Math.min(...kl.map(p=>{let m=9;for(let i=0;i<p.n;i++)m=Math.min(m,p.P[i*3+1]/32767*p.s);return m})):0;const li=[['bas',ten],['kol',ten,ls?mn+(el-mn)*0.5:null],['kas',0x2A1B12],['ayakkabi',n?(n.ayak||0x2E2A28):0xD9D6D0]];
-    if(of==='elbise')li.push(['elbise',oc],['bacak',ten]);else li.push([of==='tisort'?'ust_kisa':'ust_uzun',oc],['pantolon',n?n.alt:of==='esofman'?oc:0x3A4F72]);
-    put(rigGeo(k,li,JSON.stringify(li)),mt.body);put(rigGeo(k,[['goz']],'goz'),mt.eye,false);const hl=[[st==='sapka'?'sapka':'sac_'+st,st==='sapka'?oc:hc]];put(rigGeo(k,hl,JSON.stringify(hl)),mt.hair);
+    const el=D.bones.find(b=>b[0]==='dirsek_sol')[2][1],ls=!(of==='tisort'||of==='elbise'||n&&['tisort','cizgili'].includes(n.giy)),kl=rigParts(k).kol,mn=kl?Math.min(...kl.map(p=>{let m=9;for(let i=0;i<p.n;i++)m=Math.min(m,p.P[i*3+1]/32767*p.s);return m})):0;const li=[['bas',ten],['kol',ten,ls?mn+(el-mn)*0.5:null],['kas',0x2A1B12],['ayakkabi',n?(n.ayak||0x2E2A28):0xD9D6D0]];
+    const cl=[],yk=n&&n.giy&&!o.kid?n.giy:null,ic=n&&n.ic||0xE6E1D6;let ds=0;
+    if(yk==='ceket'||yk==='hirka')cl.push(['ust_kisa',ic,null,0.115],['ceket',oc],['yaka',ic]);else if(yk==='onluk')cl.push(['ust_kisa',oc,null,0.115],['onluk',0xF0EEE8],['yaka',oc]);else if(yk==='yelek')cl.push(['ust_uzun',ic,null,0.115,0.165],['yelek',oc],['yaka',ic]);
+    else if(yk){ds={kareli:2,cizgili:1}[yk]||0;cl.push([yk==='tisort'||yk==='cizgili'?'ust_kisa':'ust_uzun',oc]);if(yk==='gomlek'||yk==='kareli')cl.push(['yaka',oc])}
+    else if(of==='elbise')cl.push(['elbise',oc]);else{if(n&&n.giy==='cizgili')ds=1;cl.push([of==='tisort'||n&&n.giy==='cizgili'?'ust_kisa':'ust_uzun',oc])}
+    if(of==='elbise')li.push(['bacak',ten]);else if(n&&n.etek&&!o.kid)li.push(['bacak',n.corap||ten]);
+    const alt=n?n.alt:of==='esofman'?oc:0x3A4F72;if(of!=='elbise'){const pl=[[n&&n.etek&&!o.kid?'etek':'pantolon',alt]];put(rigGeo(k,pl,JSON.stringify(pl)),clothMat(n&&n.etek||of==='esofman'?0:3))}
+    if(n&&n.canta)li.push(['canta',n.cantaR||0x4A5A3C]);put(rigGeo(k,cl,JSON.stringify(cl)),clothMat(ds));
+    put(rigGeo(k,li,JSON.stringify(li)),mt.body);put(rigGeo(k,[['goz']],'goz'),mt.eye,false);const hl=(n&&!o.kid&&n.sakal?[['sac_sakal',hc]]:[]).concat(n&&!o.kid&&n.biyik?[['sac_biyik',hc]]:[],[[st==='sapka'?'sapka':'sac_'+st,st==='sapka'?(n&&n.sapR||oc):hc]]);put(rigGeo(k,hl,JSON.stringify(hl)),mt.hair);
     if(st==='sapka'){const h2=[['sac_kisa',hc]];put(rigGeo(k,h2,JSON.stringify(h2)),mt.hair)}
   }else{const geo=rigGeo(k,[['govde']],'g'),N=o.fur==null?5:o.fur,key=inf.tuy+'|'+N;const fm=mt.fur[key]||(mt.fur[key]=Array.from({length:N+1},(_,i)=>furMat(N?i/N:0,inf.tuy)));put(geo,fm[0]);for(let i=1;i<=N;i++){const m=put(geo,fm[i],false);m.renderOrder=i}
     put(rigGeo(k,[['goz']],'goz'),mt.eye,false);if(rigParts(k).biyik)put(rigGeo(k,[['biyik']],'b'),mt.hair,false)}
